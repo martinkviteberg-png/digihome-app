@@ -74,14 +74,25 @@ export default function DashboardScreen() {
     }
   };
 
-  const rentData = [
-    { value: 1200, label: 'Jan' },
-    { value: 1500, label: 'Feb' },
-    { value: 1800, label: 'Mar' },
-    { value: 2100, label: 'Apr' },
-    { value: 2400, label: 'May' },
-    { value: stats.total_rent_collected || 2000, label: 'Jun', frontColor: '#cf97fc' },
-  ];
+  const getMonthLabel = (month: number) => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[month - 1];
+  };
+
+  const rentData = stats.revenue_trend.length > 0
+    ? stats.revenue_trend.map((trend) => ({
+        value: trend.revenue,
+        label: getMonthLabel(trend.month),
+        frontColor: '#cf97fc',
+      }))
+    : [
+        { value: 1200, label: 'Jan' },
+        { value: 1500, label: 'Feb' },
+        { value: 1800, label: 'Mar' },
+        { value: 2100, label: 'Apr' },
+        { value: 2400, label: 'May' },
+        { value: 2000, label: 'Jun', frontColor: '#cf97fc' },
+      ];
 
   const expenseData = [
     { value: 400, label: 'Repairs', frontColor: '#f87171' },
