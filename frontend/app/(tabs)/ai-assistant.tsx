@@ -1,0 +1,358 @@
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import Constants from 'expo-constants';
+
+const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
+
+interface Message {
+  id: string;
+  text: string;
+  isUser: boolean;
+  timestamp: Date;
+}
+
+export default function AIAssistantScreen() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputText, setInputText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const flatListRef = useRef<FlatList>(null);
+
+  useEffect(() => {
+    // Welcome message
+    setMessages([
+      {
+        id: '1',
+        text: "Hello! I'm your DigiHome AI Assistant. I can help you with insights about your properties, earnings, trends, and maintenance. Try asking me:\n\n• How much have I earned this month?\n• What are my expense trends?\n• Which properties need maintenance?\n• Show me my occupancy rates\n• What repairs were done recently?",
+        isUser: false,
+        timestamp: new Date(),
+      },
+    ]);
+  }, []);
+
+  const sendMessage = async () => {
+    if (!inputText.trim() || loading) return;
+
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      text: inputText,
+      isUser: true,
+      timestamp: new Date(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInputText('');
+    setLoading(true);
+
+    try {
+      const token = await AsyncStorage.getItem('session_token');
+      
+      // Get user context (properties, stats, statements)
+      const [propertiesRes, statsRes, statementsRes, expensesRes] = await Promise.all([
+        axios.get(`${API_URL}/api/properties`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${API_URL}/api/dashboard/stats`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${API_URL}/api/statements`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${API_URL}/api/expenses`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
+
+      // Create context for AI
+      const context = {
+        properties: propertiesRes.data,
+        stats: statsRes.data,
+        statements: statementsRes.data,
+        expenses: expensesRes.data,
+      };
+
+      const response = await axios.post(
+        `${API_URL}/api/ai/chat-assistant`,
+        {
+          message: inputText,
+          context: context,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      const aiMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: response.data.response,
+        isUser: false,
+        timestamp: new Date(),
+      };
+
+      setMessages((prev) => [...prev, aiMessage]);
+    } catch (error: any) {
+      console.error('AI Assistant error:', error);
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: "I'm sorry, I encountered an error. Please try again.",
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderSuggestion = (text: string) => (
+    <TouchableOpacity
+      style={styles.suggestionChip}
+      onPress={() => {
+        setInputText(text);
+      }}
+    >
+      <Text style={styles.suggestionText}>{text}</Text>
+    </TouchableOpacity>
+  );
+
+  const renderMessage = ({ item }: { item: Message }) => (
+    <View
+      style={[
+        styles.messageContainer,
+        item.isUser ? styles.userMessageContainer : styles.aiMessageContainer,
+      ]}
+    >
+      {!item.isUser && (
+        <View style={styles.aiAvatar}>
+          <Ionicons name="sparkles" size={16} color="#fff" />
+        </View>
+      )}
+      <View
+        style={[
+          styles.messageBubble,
+          item.isUser ? styles.userMessageBubble : styles.aiMessageBubble,
+        ]}
+      >
+        <Text style={styles.messageText}>{item.text}</Text>
+        <Text style={styles.messageTime}>
+          {item.timestamp.toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </Text>
+      </View>
+    </View>
+  );
+
+  return (
+    <LinearGradient colors={['#0f0f1a', '#1a1a2e']} style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.headerContent}>
+          <View style={styles.headerIcon}>
+            <Ionicons name="sparkles" size={24} color="#cf97fc" />
+          </View>
+          <View>
+            <Text style={styles.headerTitle}>AI Assistant</Text>
+            <Text style={styles.headerSubtitle}>Your property insights expert</Text>
+          </View>
+        </View>
+      </View>
+
+      {messages.length === 1 && (
+        <View style={styles.suggestionsContainer}>
+          <Text style={styles.suggestionsTitle}>Quick questions:</Text>
+          <View style={styles.suggestionsGrid}>
+            {renderSuggestion("What's my total revenue this month?")}
+            {renderSuggestion("Show expense breakdown")}
+            {renderSuggestion("Which properties are vacant?")}
+            {renderSuggestion("Average occupancy rate?")}
+          </View>
+        </View>
+      )}
+
+      <FlatList
+        ref={flatListRef}
+        data={messages}
+        renderItem={renderMessage}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.messagesList}
+        onContentSizeChange={() => flatListRef.current?.scrollToEnd()}
+        onLayout={() => flatListRef.current?.scrollToEnd()}
+      />
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={90}
+      >
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            placeholder="Ask me anything..."
+            placeholderTextColor="#666"
+            value={inputText}
+            onChangeText={setInputText}
+            multiline
+            maxLength={500}
+          />
+          <TouchableOpacity
+            style={[styles.sendButton, loading && styles.sendButtonDisabled]}
+            onPress={sendMessage}
+            disabled={loading || !inputText.trim()}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Ionicons name="send" size={20} color="#fff" />
+            )}
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
+    </LinearGradient>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    padding: 24,
+    paddingTop: 60,
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+  },
+  headerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  headerIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#2a2a3e',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: '#aaa',
+    marginTop: 2,
+  },
+  suggestionsContainer: {
+    padding: 16,
+  },
+  suggestionsTitle: {
+    fontSize: 14,
+    color: '#aaa',
+    marginBottom: 12,
+  },
+  suggestionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  suggestionChip: {
+    backgroundColor: '#2a2a3e',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#cf97fc',
+  },
+  suggestionText: {
+    color: '#cf97fc',
+    fontSize: 13,
+  },
+  messagesList: {
+    padding: 16,
+    paddingBottom: 8,
+  },
+  messageContainer: {
+    flexDirection: 'row',
+    marginBottom: 16,
+    gap: 8,
+  },
+  userMessageContainer: {
+    justifyContent: 'flex-end',
+  },
+  aiMessageContainer: {
+    justifyContent: 'flex-start',
+  },
+  aiAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#cf97fc',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  messageBubble: {
+    maxWidth: '75%',
+    padding: 12,
+    borderRadius: 16,
+  },
+  userMessageBubble: {
+    backgroundColor: '#cf97fc',
+    borderBottomRightRadius: 4,
+  },
+  aiMessageBubble: {
+    backgroundColor: '#2a2a3e',
+    borderBottomLeftRadius: 4,
+  },
+  messageText: {
+    color: '#fff',
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  messageTime: {
+    color: '#999',
+    fontSize: 11,
+    marginTop: 4,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    padding: 16,
+    gap: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#333',
+    backgroundColor: '#1a1a2e',
+  },
+  input: {
+    flex: 1,
+    backgroundColor: '#2a2a3e',
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    color: '#fff',
+    fontSize: 15,
+    maxHeight: 100,
+  },
+  sendButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#cf97fc',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sendButtonDisabled: {
+    opacity: 0.5,
+  },
+});
