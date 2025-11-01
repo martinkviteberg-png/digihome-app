@@ -44,9 +44,14 @@ export default function DashboardScreen() {
     occupied_properties: 0,
     vacant_properties: 0,
     total_rent_collected: 0,
+    total_revenue: 0,
     total_expenses: 0,
     net_income: 0,
     occupancy_rate: 0,
+    avg_occupancy_rate: 0,
+    adr: 0,
+    total_nights_booked: 0,
+    revenue_trend: [],
   });
   const [loading, setLoading] = useState(false);
 
