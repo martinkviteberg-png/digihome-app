@@ -263,21 +263,6 @@ export default function OnboardingScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Monthly Rent *</Text>
-              <View style={styles.inputWithIcon}>
-                <Text style={styles.inputIcon}>$</Text>
-                <TextInput
-                  style={[styles.input, { paddingLeft: 32 }]}
-                  placeholder="1500"
-                  placeholderTextColor="#666"
-                  value={rentAmount}
-                  onChangeText={setRentAmount}
-                  keyboardType="numeric"
-                />
-              </View>
-            </View>
-
-            <View style={styles.inputGroup}>
               <Text style={styles.label}>Status</Text>
               <View style={styles.chipContainer}>
                 {statuses.map((s) => (
