@@ -100,11 +100,11 @@ export default function StatementsScreen() {
             {getMonthName(item.month)} {item.year}
           </Text>
           <Text style={styles.statementProperty}>
-            Property ID: {item.property_id.substring(0, 8)}...
+            {item.property_address || `Property ID: ${item.property_id.substring(0, 8)}...`}
           </Text>
         </View>
         <View style={styles.statementAmount}>
-          <Text style={styles.amountLabel}>Balance</Text>
+          <Text style={styles.amountLabel}>Net to Owner</Text>
           <Text
             style={[
               styles.amountValue,
@@ -116,12 +116,30 @@ export default function StatementsScreen() {
         </View>
       </View>
 
+      {/* Short-term rental metrics */}
+      {item.nightly_rate && item.nights_booked && (
+        <View style={styles.metricsRow}>
+          <View style={styles.metricBadge}>
+            <Text style={styles.metricLabel}>Nightly Rate</Text>
+            <Text style={styles.metricValue}>${item.nightly_rate}</Text>
+          </View>
+          <View style={styles.metricBadge}>
+            <Text style={styles.metricLabel}>Nights Booked</Text>
+            <Text style={styles.metricValue}>{item.nights_booked}</Text>
+          </View>
+          <View style={styles.metricBadge}>
+            <Text style={styles.metricLabel}>Occupancy</Text>
+            <Text style={styles.metricValue}>{item.occupancy_rate}%</Text>
+          </View>
+        </View>
+      )}
+
       {selectedStatement?.id === item.id && (
         <View style={styles.statementDetails}>
           <View style={styles.divider} />
 
           <View style={styles.detailSection}>
-            <Text style={styles.detailTitle}>Rent Collected</Text>
+            <Text style={styles.detailTitle}>Total Revenue</Text>
             <Text style={styles.detailValue}>${item.rent_collected.toFixed(2)}</Text>
           </View>
 
@@ -130,7 +148,10 @@ export default function StatementsScreen() {
               <Text style={styles.detailTitle}>Expenses</Text>
               {item.expenses.map((expense, index) => (
                 <View key={index} style={styles.expenseRow}>
-                  <Text style={styles.expenseCategory}>{expense.category}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.expenseCategory}>{expense.category}</Text>
+                    <Text style={styles.expenseDescription}>{expense.description}</Text>
+                  </View>
                   <Text style={styles.expenseAmount}>-${expense.amount.toFixed(2)}</Text>
                 </View>
               ))}
