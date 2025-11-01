@@ -30,7 +30,9 @@ export default function OnboardingScreen() {
   const [bathrooms, setBathrooms] = useState('1');
   const [photos, setPhotos] = useState<string[]>([]);
   const [status, setStatus] = useState('vacant');
+  const [availableFrom, setAvailableFrom] = useState('');
   const [loading, setLoading] = useState(false);
+  const [enhancingPhoto, setEnhancingPhoto] = useState<number | null>(null);
   
   // AI Assistant State
   const [showAssistant, setShowAssistant] = useState(false);
