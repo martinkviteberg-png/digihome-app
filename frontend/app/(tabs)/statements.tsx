@@ -388,6 +388,11 @@ const styles = StyleSheet.create({
     color: '#fff',
     textTransform: 'capitalize',
   },
+  expenseDescription: {
+    fontSize: 12,
+    color: '#888',
+    marginTop: 2,
+  },
   expenseAmount: {
     fontSize: 14,
     color: '#f87171',
