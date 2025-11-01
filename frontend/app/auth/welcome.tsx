@@ -84,6 +84,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
     textAlign: 'center',
   },
+  subtitleSecondary: {
+    fontSize: 14,
+    color: '#999',
+    marginTop: 4,
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
   buttonContainer: {
     gap: 16,
     paddingBottom: 32,
