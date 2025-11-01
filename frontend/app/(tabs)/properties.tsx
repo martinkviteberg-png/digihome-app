@@ -307,6 +307,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#cf97fc',
   },
+  adrLabel: {
+    fontSize: 12,
+    color: '#888',
+    marginTop: 2,
+  },
   actionButtons: {
     flexDirection: 'row',
     gap: 8,
