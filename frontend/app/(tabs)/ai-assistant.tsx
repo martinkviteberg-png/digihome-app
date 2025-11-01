@@ -351,6 +351,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  userAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    marginRight: 8,
+  },
+  userName: {
+    fontSize: 12,
+    color: '#aaa',
+    marginBottom: 4,
+    marginLeft: 40,
+  },
   messageBubble: {
     maxWidth: '75%',
     padding: 12,
