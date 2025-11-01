@@ -173,24 +173,31 @@ export default function AIAssistantScreen() {
         item.isUser ? styles.userMessageContainer : styles.aiMessageContainer,
       ]}
     >
-      {!item.isUser && (
+      {!item.isUser ? (
         <View style={styles.aiAvatar}>
           <Ionicons name="sparkles" size={16} color="#fff" />
         </View>
-      )}
-      <View
-        style={[
-          styles.messageBubble,
-          item.isUser ? styles.userMessageBubble : styles.aiMessageBubble,
-        ]}
-      >
-        <Text style={styles.messageText}>{item.text}</Text>
-        <Text style={styles.messageTime}>
-          {item.timestamp.toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-        </Text>
+      ) : item.userImage ? (
+        <Image source={{ uri: item.userImage }} style={styles.userAvatar} />
+      ) : null}
+      <View style={{ flex: 1 }}>
+        {item.isUser && item.userName && (
+          <Text style={styles.userName}>{item.userName}</Text>
+        )}
+        <View
+          style={[
+            styles.messageBubble,
+            item.isUser ? styles.userMessageBubble : styles.aiMessageBubble,
+          ]}
+        >
+          <Text style={styles.messageText}>{item.text}</Text>
+          <Text style={styles.messageTime}>
+            {item.timestamp.toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Text>
+        </View>
       </View>
     </View>
   );
