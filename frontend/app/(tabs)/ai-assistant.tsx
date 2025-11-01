@@ -39,29 +39,43 @@ export default function AIAssistantScreen() {
     const exampleConversation: Message[] = [
       {
         id: '1',
-        text: "Hi, I'm staying at your property on Oak Street. The dishwasher isn't working - it won't start at all. I've attached a photo. The power button lights up but nothing happens when I press start. There are no error codes showing, but I also noticed the door doesn't seem to latch properly.",
+        text: "Hi, the dishwasher is broken in my unit.",
         isUser: true,
-        timestamp: new Date(Date.now() - 120000), // 2 minutes ago
+        timestamp: new Date(Date.now() - 180000), // 3 minutes ago
         userName: "Emily Rodriguez",
         userImage: "https://i.pravatar.cc/150?img=5"
       },
       {
         id: '2',
-        text: "Hello Emily! Thank you for reporting this issue with such helpful details and the photo. I'm sorry for the inconvenience! 🔧\n\n✅ I've created a maintenance report:\n📋 Report #: DH-2024-1847\n🔗 Track live: digihome.app/reports/DH-2024-1847\n\n🛠️ Maintenance scheduled:\n📅 Date: Today, November 1st, 2025\n⏰ Time: 2:00 PM - 4:00 PM\n👷 Technician: Mike Thompson\n🏢 Company: Quick Fix Appliances\n📞 Contact: (555) 123-4567\n\nMike will call you 15 minutes before arrival. Based on your description (door latch + no start), this sounds like a common issue that should be resolved quickly.\n\n💰 I've also credited your account $25 for the inconvenience.\n\nIs there anything else you need in the meantime?",
+        text: "Hello Emily, I'm sorry to hear that. Could you provide more details about what's happening with the dishwasher? Any error codes or specific issues you're noticing?",
         isUser: false,
-        timestamp: new Date(Date.now() - 90000),
+        timestamp: new Date(Date.now() - 150000),
       },
       {
         id: '3',
-        text: "Wow, that was fast! Thank you so much for the quick response and the credit. Really appreciate it! 😊",
+        text: "The power button lights up but nothing happens when I press start. No error codes showing. The door also doesn't seem to latch properly.",
+        isUser: true,
+        timestamp: new Date(Date.now() - 120000),
+        userName: "Emily Rodriguez",
+        userImage: "https://i.pravatar.cc/150?img=5"
+      },
+      {
+        id: '4',
+        text: "Thank you for those details, Emily. I've created a maintenance report and scheduled a repair.\n\nReport Number: DH-2024-1847\nTrack Status: digihome.app/reports/DH-2024-1847\n\nScheduled Maintenance:\nDate: Today, November 1st, 2025\nTime: 2:00 PM - 4:00 PM\nTechnician: Mike Thompson\nCompany: Quick Fix Appliances\nContact: (555) 123-4567\n\nThe technician will call you 15 minutes before arrival. Based on your description, this appears to be a door latch sensor issue which should be straightforward to fix.\n\nI've also applied a $25 credit to your account for the inconvenience. Is there anything else you need?",
+        isUser: false,
+        timestamp: new Date(Date.now() - 60000),
+      },
+      {
+        id: '5',
+        text: "Thank you, that was very quick. I appreciate the response and the credit.",
         isUser: true,
         timestamp: new Date(Date.now() - 30000),
         userName: "Emily Rodriguez",
         userImage: "https://i.pravatar.cc/150?img=5"
       },
       {
-        id: '4',
-        text: "You're very welcome, Emily! We're here to make your stay as comfortable as possible. Mike will be there this afternoon to get everything working perfectly. If you need anything else, just message me anytime! Enjoy your stay! ✨",
+        id: '6',
+        text: "You're welcome, Emily. The technician will be there this afternoon. If you need anything else, please don't hesitate to reach out.",
         isUser: false,
         timestamp: new Date(Date.now() - 10000),
       },
