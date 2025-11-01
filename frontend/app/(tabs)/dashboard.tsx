@@ -165,9 +165,9 @@ export default function DashboardScreen() {
           <View style={styles.financialCard}>
             <View style={styles.financialRow}>
               <View>
-                <Text style={styles.financialLabel}>Rent Collected</Text>
+                <Text style={styles.financialLabel}>Total Booking Revenue</Text>
                 <Text style={styles.financialValue}>
-                  ${stats.total_rent_collected.toFixed(2)}
+                  ${stats.total_revenue.toFixed(2)}
                 </Text>
               </View>
               <View style={[styles.badge, { backgroundColor: '#4ade80' }]}>
@@ -179,7 +179,7 @@ export default function DashboardScreen() {
 
             <View style={styles.financialRow}>
               <View>
-                <Text style={styles.financialLabel}>Total Expenses</Text>
+                <Text style={styles.financialLabel}>Operating Expenses</Text>
                 <Text style={[styles.financialValue, { color: '#f87171' }]}>
                   ${stats.total_expenses.toFixed(2)}
                 </Text>
@@ -193,7 +193,7 @@ export default function DashboardScreen() {
 
             <View style={styles.financialRow}>
               <View>
-                <Text style={styles.financialLabel}>Net Profit</Text>
+                <Text style={styles.financialLabel}>Net Owner Income</Text>
                 <Text style={[styles.financialValue, { color: '#cf97fc', fontSize: 28 }]}>
                   ${stats.net_income.toFixed(2)}
                 </Text>
