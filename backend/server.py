@@ -449,54 +449,95 @@ async def generate_sample_statement(request: Request):
     current_month = datetime.now().month
     current_year = datetime.now().year
     
-    # Calculate property management fee (10% of rent)
-    rent_amount = property_data.get("rent_amount", 2000)
-    management_fee = rent_amount * 0.10
+    # Short-term rental calculations
+    nightly_rate = property_data.get("rent_amount", 150)  # Using rent_amount as nightly rate
+    nights_booked = 22  # Occupancy for the month
+    total_booking_revenue = nightly_rate * nights_booked
     
-    # Sample expenses
+    # Platform fees (Airbnb/VRBO typically take 3-15%)
+    platform_fee = total_booking_revenue * 0.12  # 12% platform fee
+    
+    # Management fee (20-30% for short-term rentals)
+    management_fee = total_booking_revenue * 0.25  # 25% management fee
+    
+    # Sample expenses for short-term rental
     expenses = [
         {
             "category": "Property Management Fee",
             "amount": management_fee,
-            "description": "10% management fee"
+            "description": f"25% management fee ({nights_booked} nights managed)"
+        },
+        {
+            "category": "Platform Fees",
+            "amount": platform_fee,
+            "description": "Airbnb/VRBO service fees (12%)"
         },
         {
             "category": "Cleaning",
-            "amount": 150.00,
-            "description": "Post-tenant deep cleaning"
+            "amount": 385.00,
+            "description": "Professional cleaning between guests (7 turnovers)"
+        },
+        {
+            "category": "Linens & Supplies",
+            "amount": 125.00,
+            "description": "Fresh linens, toiletries, kitchen supplies"
         },
         {
             "category": "Maintenance",
-            "amount": 320.00,
-            "description": "HVAC filter replacement and inspection"
-        },
-        {
-            "category": "Repairs",
-            "amount": 450.00,
-            "description": "Kitchen faucet repair and plumbing"
-        },
-        {
-            "category": "Lawn Care",
-            "amount": 80.00,
-            "description": "Monthly lawn maintenance"
+            "amount": 220.00,
+            "description": "AC filter, light bulbs, minor repairs"
         },
         {
             "category": "Utilities",
-            "amount": 125.00,
-            "description": "Water and trash (during vacancy)"
+            "amount": 185.00,
+            "description": "Electric, water, internet, gas"
+        },
+        {
+            "category": "Amenities",
+            "amount": 95.00,
+            "description": "Coffee, snacks, welcome basket"
         }
     ]
     
     total_expenses = sum([e["amount"] for e in expenses])
-    net_to_owner = rent_amount - total_expenses
+    net_to_owner = total_booking_revenue - total_expenses
     
-    # Sample payment record
+    # Sample payment record - short-term rental bookings
     payments = [
         {
-            "tenant_name": "John Smith",
-            "amount": rent_amount,
+            "tenant_name": "Sarah & Mike Johnson",
+            "amount": nightly_rate * 5,
+            "date": (datetime.now() - timedelta(days=25)).isoformat(),
+            "payment_method": "Airbnb",
+            "nights": 5
+        },
+        {
+            "tenant_name": "Emily Rodriguez",
+            "amount": nightly_rate * 3,
+            "date": (datetime.now() - timedelta(days=18)).isoformat(),
+            "payment_method": "VRBO",
+            "nights": 3
+        },
+        {
+            "tenant_name": "David & Lisa Chen",
+            "amount": nightly_rate * 7,
+            "date": (datetime.now() - timedelta(days=12)).isoformat(),
+            "payment_method": "Airbnb",
+            "nights": 7
+        },
+        {
+            "tenant_name": "Marcus Williams",
+            "amount": nightly_rate * 4,
+            "date": (datetime.now() - timedelta(days=5)).isoformat(),
+            "payment_method": "Direct Booking",
+            "nights": 4
+        },
+        {
+            "tenant_name": "Jennifer Taylor",
+            "amount": nightly_rate * 3,
             "date": datetime.now().isoformat(),
-            "payment_method": "ACH Transfer"
+            "payment_method": "Airbnb",
+            "nights": 3
         }
     ]
     
@@ -507,13 +548,19 @@ async def generate_sample_statement(request: Request):
         "property_address": property_data.get("address", "Sample Property"),
         "month": current_month,
         "year": current_year,
-        "rent_collected": rent_amount,
+        "nightly_rate": nightly_rate,
+        "nights_booked": nights_booked,
+        "occupancy_rate": round((nights_booked / 30) * 100, 1),
+        "rent_collected": total_booking_revenue,
+        "total_revenue": total_booking_revenue,
         "total_expenses": total_expenses,
         "management_fee": management_fee,
+        "platform_fee": platform_fee,
         "expenses": expenses,
         "balance": net_to_owner,
         "net_to_owner": net_to_owner,
         "payments": payments,
+        "rental_type": "short_term",
         "created_at": datetime.now(timezone.utc)
     }
     
@@ -521,7 +568,7 @@ async def generate_sample_statement(request: Request):
     statement_data["id"] = statement_data.pop("_id")
     
     return {
-        "message": "Sample statement generated successfully",
+        "message": "Sample short-term rental statement generated successfully",
         "statement": statement_data
     }
 
