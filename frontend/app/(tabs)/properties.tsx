@@ -143,7 +143,8 @@ export default function PropertiesScreen() {
             <Text style={styles.detailText}>{item.bathrooms} baths</Text>
           </View>
         </View>
-        <Text style={styles.rentAmount}>${item.rent_amount}/month</Text>
+        <Text style={styles.rentAmount}>${item.rent_amount}/night</Text>
+        <Text style={styles.adrLabel}>Average Daily Rate</Text>
         
         {/* Action Buttons */}
         <View style={styles.actionButtons}>
