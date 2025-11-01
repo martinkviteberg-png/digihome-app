@@ -155,7 +155,7 @@ export default function OnboardingScreen() {
       setBedrooms('2');
       setBathrooms('1');
       setPhotos([]);
-      setAvailableFrom('');
+      setAvailableFrom(new Date());
     } catch (error: any) {
       console.error('Submit error:', error);
       Alert.alert('Error', error.response?.data?.detail || 'Failed to add property');
