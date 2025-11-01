@@ -607,34 +607,76 @@ async def get_dashboard_stats(request: Request):
     occupied_properties = len([p for p in properties if p["status"] == "occupied"])
     vacant_properties = len([p for p in properties if p["status"] == "vacant"])
     
-    # Get statements for current month
+    # Get statements for current and past months (for trends)
     current_month = datetime.now().month
     current_year = datetime.now().year
     
+    # Get statements for the last 6 months
     statements = await db.statements.find({
-        "property_id": {"$in": property_ids},
-        "month": current_month,
-        "year": current_year
-    }).to_list(1000)
+        "property_id": {"$in": property_ids}
+    }).sort("year", -1).sort("month", -1).to_list(1000)
     
-    total_rent_collected = sum([s["rent_collected"] for s in statements])
+    # Calculate current month stats
+    current_statements = [s for s in statements if s["month"] == current_month and s["year"] == current_year]
+    
+    total_rent_collected = sum([s.get("rent_collected", 0) for s in current_statements])
+    total_revenue = sum([s.get("total_revenue", s.get("rent_collected", 0)) for s in current_statements])
     
     # Get expenses
     expenses = await db.expenses.find({"property_id": {"$in": property_ids}}).to_list(1000)
     total_expenses = sum([e["amount"] for e in expenses])
     
-    net_income = total_rent_collected - total_expenses
+    # Add expenses from statements
+    for stmt in current_statements:
+        total_expenses += sum([e["amount"] for e in stmt.get("expenses", [])])
+    
+    net_income = total_revenue - total_expenses
     occupancy_rate = (occupied_properties / total_properties * 100) if total_properties > 0 else 0
     
-    return DashboardStats(
-        total_properties=total_properties,
-        occupied_properties=occupied_properties,
-        vacant_properties=vacant_properties,
-        total_rent_collected=total_rent_collected,
-        total_expenses=total_expenses,
-        net_income=net_income,
-        occupancy_rate=occupancy_rate
-    )
+    # Short-term rental specific metrics
+    # Calculate Average Occupancy Rate from statements
+    total_nights_possible = total_properties * 30  # 30 days per month
+    total_nights_booked = sum([s.get("nights_booked", 0) for s in current_statements])
+    avg_occupancy_rate = (total_nights_booked / total_nights_possible * 100) if total_nights_possible > 0 else 0
+    
+    # Calculate ADR (Average Daily Rate)
+    total_bookings = sum([len(s.get("payments", [])) for s in current_statements])
+    avg_nightly_rates = [s.get("nightly_rate", 0) for s in current_statements if s.get("nightly_rate")]
+    adr = sum(avg_nightly_rates) / len(avg_nightly_rates) if avg_nightly_rates else 0
+    
+    # Revenue trend for last 6 months
+    revenue_trend = []
+    for i in range(5, -1, -1):
+        month = (current_month - i - 1) % 12 + 1
+        year = current_year if current_month > i else current_year - 1
+        
+        month_statements = [s for s in statements if s["month"] == month and s["year"] == year]
+        month_revenue = sum([s.get("total_revenue", s.get("rent_collected", 0)) for s in month_statements])
+        month_nights = sum([s.get("nights_booked", 0) for s in month_statements])
+        month_occupancy = (month_nights / (total_properties * 30) * 100) if total_properties > 0 else 0
+        
+        revenue_trend.append({
+            "month": month,
+            "year": year,
+            "revenue": month_revenue,
+            "nights_booked": month_nights,
+            "occupancy_rate": round(month_occupancy, 1)
+        })
+    
+    return {
+        "total_properties": total_properties,
+        "occupied_properties": occupied_properties,
+        "vacant_properties": vacant_properties,
+        "total_rent_collected": total_rent_collected,
+        "total_revenue": total_revenue,
+        "total_expenses": total_expenses,
+        "net_income": net_income,
+        "occupancy_rate": occupancy_rate,
+        "avg_occupancy_rate": round(avg_occupancy_rate, 1),
+        "adr": round(adr, 2),
+        "total_nights_booked": total_nights_booked,
+        "revenue_trend": revenue_trend
+    }
 
 # ===== AI ASSISTANT ROUTES =====
 
