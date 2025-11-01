@@ -39,45 +39,31 @@ export default function AIAssistantScreen() {
     const exampleConversation: Message[] = [
       {
         id: '1',
-        text: "Hi, I'm staying at your property on Oak Street. The dishwasher isn't working - it won't start at all.",
+        text: "Hi, I'm staying at your property on Oak Street. The dishwasher isn't working - it won't start at all. I've attached a photo. The power button lights up but nothing happens when I press start. There are no error codes showing, but I also noticed the door doesn't seem to latch properly.",
         isUser: true,
-        timestamp: new Date(Date.now() - 180000), // 3 minutes ago
+        timestamp: new Date(Date.now() - 120000), // 2 minutes ago
         userName: "Emily Rodriguez",
         userImage: "https://i.pravatar.cc/150?img=5"
       },
       {
         id: '2',
-        text: "Hello Emily! Thank you for reporting this issue. I'm sorry to hear about the dishwasher problem. I've logged this in our maintenance system. Could you please provide a photo of the dishwasher and let me know if there are any error codes or lights displayed?",
+        text: "Hello Emily! Thank you for reporting this issue with such helpful details and the photo. I'm sorry for the inconvenience! 🔧\n\n✅ I've created a maintenance report:\n📋 Report #: DH-2024-1847\n🔗 Track live: digihome.app/reports/DH-2024-1847\n\n🛠️ Maintenance scheduled:\n📅 Date: Today, November 1st, 2025\n⏰ Time: 2:00 PM - 4:00 PM\n👷 Technician: Mike Thompson\n🏢 Company: Quick Fix Appliances\n📞 Contact: (555) 123-4567\n\nMike will call you 15 minutes before arrival. Based on your description (door latch + no start), this sounds like a common issue that should be resolved quickly.\n\n💰 I've also credited your account $25 for the inconvenience.\n\nIs there anything else you need in the meantime?",
         isUser: false,
-        timestamp: new Date(Date.now() - 170000),
+        timestamp: new Date(Date.now() - 90000),
       },
       {
         id: '3',
-        text: "Sure! Here's a photo. The power button lights up but nothing happens when I press start. No error codes showing. I also noticed the door doesn't seem to latch properly.",
+        text: "Wow, that was fast! Thank you so much for the quick response and the credit. Really appreciate it! 😊",
         isUser: true,
-        timestamp: new Date(Date.now() - 150000),
+        timestamp: new Date(Date.now() - 30000),
         userName: "Emily Rodriguez",
         userImage: "https://i.pravatar.cc/150?img=5"
       },
       {
         id: '4',
-        text: "Thank you for the additional details and photo, Emily! 🔧\n\nI've created a maintenance report which you can follow live here: digihome.app/reports/DH-2024-1847\n\n✅ Maintenance scheduled:\n📅 Date: Today, November 1st\n⏰ Time: 2:00 PM - 4:00 PM\n👷 Technician: Mike Thompson - Quick Fix Appliances\n📞 Contact: (555) 123-4567\n\nMike will call 15 minutes before arrival. In the meantime, I've credited your account $25 for the inconvenience. Is there anything else you need?",
+        text: "You're very welcome, Emily! We're here to make your stay as comfortable as possible. Mike will be there this afternoon to get everything working perfectly. If you need anything else, just message me anytime! Enjoy your stay! ✨",
         isUser: false,
-        timestamp: new Date(Date.now() - 120000),
-      },
-      {
-        id: '5',
-        text: "That's perfect, thank you so much! Really appreciate the quick response and the credit. 😊",
-        isUser: true,
-        timestamp: new Date(Date.now() - 60000),
-        userName: "Emily Rodriguez",
-        userImage: "https://i.pravatar.cc/150?img=5"
-      },
-      {
-        id: '6',
-        text: "You're very welcome, Emily! We're here to make your stay as comfortable as possible. Mike will be there this afternoon. If you need anything else, just let me know! Enjoy your stay! ✨",
-        isUser: false,
-        timestamp: new Date(Date.now() - 30000),
+        timestamp: new Date(Date.now() - 10000),
       },
     ];
     
