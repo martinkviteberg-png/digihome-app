@@ -874,6 +874,13 @@ async def ai_chat_assistant(data: AIAssistantRequest, request: Request):
     
     return {"response": response}
 
+# Setup logging first
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 # Mount static files for web dashboard BEFORE router to avoid conflicts
 dashboard_path = ROOT_DIR / "dashboard-static"
 if dashboard_path.exists():
