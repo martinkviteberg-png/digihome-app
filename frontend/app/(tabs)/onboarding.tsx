@@ -81,6 +81,21 @@ export default function OnboardingScreen() {
     }, 2000);
   };
 
+  const onDateChange = (event: any, selectedDate?: Date) => {
+    setShowDatePicker(Platform.OS === 'ios');
+    if (selectedDate) {
+      setAvailableFrom(selectedDate);
+    }
+  };
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  };
+
   const handleAIAssistant = async () => {
     if (!assistantMessage.trim()) {
       Alert.alert('Error', 'Please enter a question');
