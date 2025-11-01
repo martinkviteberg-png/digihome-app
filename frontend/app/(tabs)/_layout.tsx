@@ -37,7 +37,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="ai-assistant"
         options={{
-          title: 'AI Assistant',
+          title: 'AI Manager',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="sparkles" size={size} color={color} />
           ),
