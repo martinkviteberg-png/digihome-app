@@ -314,11 +314,42 @@ export default function OnboardingScreen() {
                       >
                         <Ionicons name="close" size={16} color="#fff" />
                       </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.enhancePhotoButton}
+                        onPress={() => handleEnhancePhoto(index)}
+                        disabled={enhancingPhoto === index}
+                      >
+                        {enhancingPhoto === index ? (
+                          <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                          <>
+                            <Ionicons name="sparkles" size={14} color="#fff" />
+                            <Text style={styles.enhancePhotoButtonText}>AI Enhance</Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
                     </View>
                   ))}
                 </View>
               </ScrollView>
             )}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Availability</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Available From</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="YYYY-MM-DD (e.g., 2025-01-15)"
+                placeholderTextColor="#666"
+                value={availableFrom}
+                onChangeText={setAvailableFrom}
+              />
+              <Text style={styles.helperText}>
+                When will this property be available for booking?
+              </Text>
+            </View>
           </View>
 
           <TouchableOpacity
