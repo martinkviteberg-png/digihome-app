@@ -52,6 +52,51 @@ export default function PropertiesScreen() {
     }
   };
 
+  const handleEdit = (property: Property) => {
+    // Navigate to edit screen with property data
+    Alert.alert(
+      'Edit Property',
+      `Edit functionality for ${property.address}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Edit', 
+          onPress: () => {
+            // TODO: Navigate to edit screen
+            Alert.alert('Coming Soon', 'Edit screen will be available in the next update');
+          }
+        }
+      ]
+    );
+  };
+
+  const handleDelete = (propertyId: string) => {
+    Alert.alert(
+      'Delete Property',
+      'Are you sure you want to delete this property? This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const token = await AsyncStorage.getItem('session_token');
+              await axios.delete(`${API_URL}/api/properties/${propertyId}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              Alert.alert('Success', 'Property deleted successfully');
+              fetchProperties(); // Refresh the list
+            } catch (error) {
+              console.error('Error deleting property:', error);
+              Alert.alert('Error', 'Failed to delete property');
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'occupied':
