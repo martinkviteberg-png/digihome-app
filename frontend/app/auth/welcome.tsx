@@ -21,7 +21,7 @@ export default function WelcomeScreen() {
     <LinearGradient colors={['#0f0f1a', '#1a1a2e']} style={styles.container}>
       <View style={styles.content}>
         <View style={styles.header}>
-          <Ionicons name="home" size={80} color="#cf97fc" />
+          <DigiHomeLogo width={140} height={140} />
           <Text style={styles.title}>DigiHome</Text>
           <Text style={styles.subtitle}>Modern Property Management Platform</Text>
         </View>
