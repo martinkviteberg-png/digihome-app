@@ -1,4 +1,4 @@
-import { TrendingUp, DollarSign, Home, Calendar, Activity } from 'lucide-react';
+import { TrendingUp, DollarSign, Home, Activity } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const stats = [
