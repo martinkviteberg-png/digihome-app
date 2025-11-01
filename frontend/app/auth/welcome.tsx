@@ -23,7 +23,8 @@ export default function WelcomeScreen() {
         <View style={styles.header}>
           <DigiHomeLogo width={140} height={140} />
           <Text style={styles.title}>DigiHome</Text>
-          <Text style={styles.subtitle}>Modern Property Management Platform</Text>
+          <Text style={styles.subtitle}>The future of property management.</Text>
+          <Text style={styles.subtitleSecondary}>Powered by AI. Perfected by people.</Text>
         </View>
 
         <View style={styles.buttonContainer}>
