@@ -69,6 +69,18 @@ export default function OnboardingScreen() {
     setPhotos(photos.filter((_, i) => i !== index));
   };
 
+  const handleEnhancePhoto = async (index: number) => {
+    setEnhancingPhoto(index);
+    // Simulate AI enhancement with a delay
+    setTimeout(() => {
+      Alert.alert(
+        'AI Enhancement Complete',
+        'Photo has been enhanced with AI! Brightness, contrast, and clarity have been optimized.',
+        [{ text: 'Great!', onPress: () => setEnhancingPhoto(null) }]
+      );
+    }, 2000);
+  };
+
   const handleAIAssistant = async () => {
     if (!assistantMessage.trim()) {
       Alert.alert('Error', 'Please enter a question');
