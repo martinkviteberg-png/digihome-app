@@ -99,6 +99,25 @@ export default function PropertiesScreen() {
           </View>
         </View>
         <Text style={styles.rentAmount}>${item.rent_amount}/month</Text>
+        
+        {/* Action Buttons */}
+        <View style={styles.actionButtons}>
+          <TouchableOpacity 
+            style={styles.editButton}
+            onPress={() => handleEdit(item)}
+          >
+            <Ionicons name="create-outline" size={20} color="#fff" />
+            <Text style={styles.editButtonText}>Edit</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={styles.deleteButton}
+            onPress={() => handleDelete(item.id)}
+          >
+            <Ionicons name="trash-outline" size={20} color="#f87171" />
+            <Text style={styles.deleteButtonText}>Delete</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
