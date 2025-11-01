@@ -32,7 +32,6 @@ export default function OnboardingScreen() {
   const [propertyType, setPropertyType] = useState('apartment');
   const [bedrooms, setBedrooms] = useState('2');
   const [bathrooms, setBathrooms] = useState('1');
-  const [rentAmount, setRentAmount] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [status, setStatus] = useState('vacant');
   const [loading, setLoading] = useState(false);
