@@ -53,7 +53,7 @@ export default function AIAssistantScreen() {
       },
       {
         id: '3',
-        text: "The power button lights up but nothing happens when I press start. No error codes showing. The door also doesn't seem to latch properly.",
+        text: "The power button lights up but nothing happens when I press start. No error codes showing. The door also doesn't seem to latch properly.\n\n[Photo attached: dishwasher-issue.jpg]",
         isUser: true,
         timestamp: new Date(Date.now() - 120000),
         userName: "Emily Rodriguez",
