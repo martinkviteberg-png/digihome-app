@@ -434,6 +434,97 @@ async def create_statement(data: StatementCreate, request: Request):
     statement_data["id"] = statement_data.pop("_id")
     return statement_data
 
+@api_router.post("/statements/generate-sample")
+async def generate_sample_statement(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Get user's first property or create sample
+    properties = await db.properties.find({"owner_id": user.id}).to_list(1)
+    if not properties:
+        raise HTTPException(status_code=404, detail="No properties found. Please add a property first.")
+    
+    property_data = properties[0]
+    current_month = datetime.now().month
+    current_year = datetime.now().year
+    
+    # Calculate property management fee (10% of rent)
+    rent_amount = property_data.get("rent_amount", 2000)
+    management_fee = rent_amount * 0.10
+    
+    # Sample expenses
+    expenses = [
+        {
+            "category": "Property Management Fee",
+            "amount": management_fee,
+            "description": "10% management fee"
+        },
+        {
+            "category": "Cleaning",
+            "amount": 150.00,
+            "description": "Post-tenant deep cleaning"
+        },
+        {
+            "category": "Maintenance",
+            "amount": 320.00,
+            "description": "HVAC filter replacement and inspection"
+        },
+        {
+            "category": "Repairs",
+            "amount": 450.00,
+            "description": "Kitchen faucet repair and plumbing"
+        },
+        {
+            "category": "Lawn Care",
+            "amount": 80.00,
+            "description": "Monthly lawn maintenance"
+        },
+        {
+            "category": "Utilities",
+            "amount": 125.00,
+            "description": "Water and trash (during vacancy)"
+        }
+    ]
+    
+    total_expenses = sum([e["amount"] for e in expenses])
+    net_to_owner = rent_amount - total_expenses
+    
+    # Sample payment record
+    payments = [
+        {
+            "tenant_name": "John Smith",
+            "amount": rent_amount,
+            "date": datetime.now().isoformat(),
+            "payment_method": "ACH Transfer"
+        }
+    ]
+    
+    statement_id = str(uuid.uuid4())
+    statement_data = {
+        "_id": statement_id,
+        "property_id": property_data["_id"],
+        "property_address": property_data.get("address", "Sample Property"),
+        "month": current_month,
+        "year": current_year,
+        "rent_collected": rent_amount,
+        "total_expenses": total_expenses,
+        "management_fee": management_fee,
+        "expenses": expenses,
+        "balance": net_to_owner,
+        "net_to_owner": net_to_owner,
+        "payments": payments,
+        "created_at": datetime.now(timezone.utc)
+    }
+    
+    await db.statements.insert_one(statement_data)
+    statement_data["id"] = statement_data.pop("_id")
+    
+    return {
+        "message": "Sample statement generated successfully",
+        "statement": statement_data
+    }
+
 @api_router.get("/statements")
 async def get_statements(property_id: Optional[str] = None, request: Request = None):
     user = await get_current_user(request)
