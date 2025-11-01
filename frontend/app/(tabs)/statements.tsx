@@ -227,6 +227,25 @@ const styles = StyleSheet.create({
     padding: 24,
     paddingTop: 60,
   },
+  headerButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  generateButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 24,
+    backgroundColor: '#cf97fc',
+  },
+  generateButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
   headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
