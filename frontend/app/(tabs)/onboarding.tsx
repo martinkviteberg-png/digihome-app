@@ -601,6 +601,23 @@ const styles = StyleSheet.create({
     color: '#888',
     marginTop: 4,
   },
+  datePickerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1f1f2e',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#333',
+  },
+  dateIcon: {
+    marginRight: 12,
+  },
+  datePickerText: {
+    flex: 1,
+    color: '#fff',
+    fontSize: 16,
+  },
   submitButton: {
     backgroundColor: '#cf97fc',
     padding: 16,
