@@ -12,9 +12,16 @@ export default function WelcomeScreen() {
   const router = useRouter();
 
   const handleGoogleLogin = () => {
-    const redirectUrl = `${API_URL}/auth/google-callback`;
-    const authUrl = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
-    Linking.openURL(authUrl);
+    // For mobile app, we need to use a different approach
+    // The redirect URL should be handled through deep linking
+    Alert.alert(
+      'Google Sign In',
+      'Google OAuth is configured for web. For mobile, please use email registration or contact support for mobile OAuth setup.',
+      [
+        { text: 'Use Email Instead', onPress: () => router.push('/auth/register') },
+        { text: 'Cancel', style: 'cancel' }
+      ]
+    );
   };
 
   return (
