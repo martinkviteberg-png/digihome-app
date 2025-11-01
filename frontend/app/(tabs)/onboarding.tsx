@@ -123,7 +123,7 @@ export default function OnboardingScreen() {
           bathrooms: parseInt(bathrooms),
           rent_amount: 0, // Will be set by AI pricing tool
           photos,
-          status,
+          status: 'vacant', // Default status
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -138,7 +138,7 @@ export default function OnboardingScreen() {
       setBedrooms('2');
       setBathrooms('1');
       setPhotos([]);
-      setStatus('vacant');
+      setAvailableFrom('');
     } catch (error: any) {
       console.error('Submit error:', error);
       Alert.alert('Error', error.response?.data?.detail || 'Failed to add property');
