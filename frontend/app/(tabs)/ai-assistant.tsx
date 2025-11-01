@@ -173,10 +173,10 @@ export default function AIAssistantScreen() {
         <View style={styles.suggestionsContainer}>
           <Text style={styles.suggestionsTitle}>Quick questions:</Text>
           <View style={styles.suggestionsGrid}>
-            {renderSuggestion("What's my total revenue this month?")}
-            {renderSuggestion("Show expense breakdown")}
-            {renderSuggestion("Which properties are vacant?")}
-            {renderSuggestion("Average occupancy rate?")}
+            {renderSuggestion("Who's checking in today?")}
+            {renderSuggestion("What repairs are scheduled?")}
+            {renderSuggestion("Show my earnings this month")}
+            {renderSuggestion("What's my occupancy rate?")}
           </View>
         </View>
       )}
