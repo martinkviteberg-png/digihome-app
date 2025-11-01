@@ -15,7 +15,12 @@ export default function GoogleCallbackScreen() {
   const [processing, setProcessing] = useState(false);
 
   useEffect(() => {
-    handleGoogleCallback();
+    // Add a small delay to ensure the app is fully mounted
+    const timer = setTimeout(() => {
+      handleGoogleCallback();
+    }, 100);
+    
+    return () => clearTimeout(timer);
   }, []);
 
   const handleGoogleCallback = async () => {
@@ -27,8 +32,12 @@ export default function GoogleCallbackScreen() {
       const sessionId = params.session_id || params['#session_id'];
       
       if (!sessionId) {
-        Alert.alert('Error', 'No session ID found');
-        router.replace('/auth/welcome');
+        console.error('No session ID found in params:', params);
+        setTimeout(() => {
+          Alert.alert('Error', 'No session ID found', [
+            { text: 'OK', onPress: () => router.push('/auth/welcome') }
+          ]);
+        }, 500);
         return;
       }
 
@@ -41,12 +50,17 @@ export default function GoogleCallbackScreen() {
       await AsyncStorage.setItem('session_token', response.data.session_token);
       setUser(response.data.user);
 
-      // Navigate to main app
-      router.replace('/(tabs)/properties');
+      // Navigate to main app with a small delay
+      setTimeout(() => {
+        router.push('/(tabs)/properties');
+      }, 100);
     } catch (error: any) {
       console.error('Google auth failed:', error);
-      Alert.alert('Authentication Failed', 'Please try again');
-      router.replace('/auth/welcome');
+      setTimeout(() => {
+        Alert.alert('Authentication Failed', 'Please try again', [
+          { text: 'OK', onPress: () => router.push('/auth/welcome') }
+        ]);
+      }, 500);
     } finally {
       setProcessing(false);
     }
