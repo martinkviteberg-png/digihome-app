@@ -449,172 +449,197 @@ async def generate_sample_statement(request: Request):
     current_month = datetime.now().month
     current_year = datetime.now().year
     
-    # Short-term rental calculations
-    nightly_rate = property_data.get("rent_amount", 150)  # Using rent_amount as nightly rate
-    nights_booked = 22  # Occupancy for the month
-    total_booking_revenue = nightly_rate * nights_booked
+    # Generate statements for last 6 months to populate dashboard trends
+    statements_created = []
     
-    # Platform fees (Airbnb/VRBO typically take 3-15%)
-    platform_fee = total_booking_revenue * 0.12  # 12% platform fee
-    
-    # Management fee (20-30% for short-term rentals)
-    management_fee = total_booking_revenue * 0.25  # 25% management fee
-    
-    # Sample expenses for short-term rental
-    expenses = [
-        {
-            "category": "Property Management Fee",
-            "amount": management_fee,
-            "description": f"25% management fee ({nights_booked} nights managed)"
-        },
-        {
-            "category": "Platform Fees",
-            "amount": platform_fee,
-            "description": "Airbnb/VRBO service fees (12%)"
-        },
-        {
-            "category": "Cleaning",
-            "amount": 385.00,
-            "description": "Professional cleaning between guests (7 turnovers)"
-        },
-        {
-            "category": "Linens & Supplies",
-            "amount": 125.00,
-            "description": "Fresh linens, toiletries, kitchen supplies"
-        },
-        {
-            "category": "Maintenance",
-            "amount": 220.00,
-            "description": "AC filter, light bulbs, minor repairs"
-        },
-        {
-            "category": "Utilities",
-            "amount": 185.00,
-            "description": "Electric, water, internet, gas"
-        },
-        {
-            "category": "Amenities",
-            "amount": 95.00,
-            "description": "Coffee, snacks, welcome basket"
+    for i in range(6):
+        month = (current_month - i - 1) % 12 + 1
+        year = current_year if current_month > i else current_year - 1
+        
+        # Vary the data for each month
+        nightly_rate = property_data.get("rent_amount", 150) + (i * 5)  # Slightly increase over time
+        nights_booked = 18 + (i * 2)  # Increase occupancy over time
+        total_booking_revenue = nightly_rate * nights_booked
+        
+        platform_fee = total_booking_revenue * 0.12
+        management_fee = total_booking_revenue * 0.25
+        
+        # Vary expenses each month
+        base_cleaning = 350 + (i * 10)
+        base_utilities = 170 + (i * 5)
+        
+        expenses = [
+            {
+                "category": "Property Management Fee",
+                "amount": management_fee,
+                "description": f"25% management fee ({nights_booked} nights managed)"
+            },
+            {
+                "category": "Platform Fees",
+                "amount": platform_fee,
+                "description": "Airbnb/VRBO service fees (12%)"
+            },
+            {
+                "category": "Cleaning",
+                "amount": base_cleaning,
+                "description": f"Professional cleaning between guests ({nights_booked // 3} turnovers)"
+            },
+            {
+                "category": "Linens & Supplies",
+                "amount": 100 + (i * 8),
+                "description": "Fresh linens, toiletries, kitchen supplies"
+            },
+            {
+                "category": "Maintenance",
+                "amount": 180 + (i * 15),
+                "description": "AC filter, light bulbs, minor repairs"
+            },
+            {
+                "category": "Utilities",
+                "amount": base_utilities,
+                "description": "Electric, water, internet, gas"
+            },
+            {
+                "category": "Amenities",
+                "amount": 75 + (i * 5),
+                "description": "Coffee, snacks, welcome basket"
+            }
+        ]
+        
+        # Add some one-time expenses for variety
+        if i == 2:
+            expenses.append({
+                "category": "Repairs",
+                "amount": 450,
+                "description": "Plumbing repair - kitchen faucet replacement"
+            })
+        if i == 4:
+            expenses.append({
+                "category": "Insurance",
+                "amount": 200,
+                "description": "Monthly property insurance"
+            })
+        
+        total_expenses = sum([e["amount"] for e in expenses])
+        net_to_owner = total_booking_revenue - total_expenses
+        
+        # Generate varied payment records
+        payments = []
+        guests = [
+            ("Sarah & Mike Johnson", "Airbnb"),
+            ("Emily Rodriguez", "VRBO"),
+            ("David & Lisa Chen", "Airbnb"),
+            ("Marcus Williams", "Direct Booking"),
+            ("Jennifer Taylor", "Airbnb"),
+            ("Robert Anderson", "VRBO"),
+            ("Maria Garcia", "Airbnb"),
+        ]
+        
+        nights_remaining = nights_booked
+        payment_index = 0
+        while nights_remaining > 0 and payment_index < len(guests):
+            stay_nights = min(nights_remaining, 3 + (payment_index % 3))
+            guest_name, platform = guests[payment_index]
+            
+            payments.append({
+                "tenant_name": guest_name,
+                "amount": nightly_rate * stay_nights,
+                "date": (datetime.now() - timedelta(days=(i * 30) + (payment_index * 5))).isoformat(),
+                "payment_method": platform,
+                "nights": stay_nights,
+                "check_in": (datetime.now() - timedelta(days=(i * 30) + (payment_index * 5))).strftime("%Y-%m-%d"),
+                "check_out": (datetime.now() - timedelta(days=(i * 30) + (payment_index * 5) - stay_nights)).strftime("%Y-%m-%d"),
+                "status": "completed"
+            })
+            
+            nights_remaining -= stay_nights
+            payment_index += 1
+        
+        # Scheduled repairs (only for current month)
+        scheduled_repairs = []
+        if i == 0:  # Current month
+            today = datetime.now()
+            scheduled_repairs = [
+                {
+                    "description": "Deep clean and HVAC maintenance",
+                    "scheduled_date": (today + timedelta(days=3)).strftime("%Y-%m-%d"),
+                    "estimated_cost": 250.00,
+                    "vendor": "CleanPro Services",
+                    "status": "scheduled",
+                    "notes": "Between guest checkouts"
+                },
+                {
+                    "description": "Kitchen faucet replacement",
+                    "scheduled_date": (today + timedelta(days=4)).strftime("%Y-%m-%d"),
+                    "estimated_cost": 180.00,
+                    "vendor": "Quick Fix Plumbing",
+                    "status": "scheduled",
+                    "notes": "Repair window before next guest arrival"
+                },
+            ]
+        
+        statement_id = str(uuid.uuid4())
+        statement_data = {
+            "_id": statement_id,
+            "property_id": property_data["_id"],
+            "property_address": property_data.get("address", "Sample Property"),
+            "month": month,
+            "year": year,
+            "nightly_rate": nightly_rate,
+            "nights_booked": nights_booked,
+            "occupancy_rate": round((nights_booked / 30) * 100, 1),
+            "rent_collected": total_booking_revenue,
+            "total_revenue": total_booking_revenue,
+            "total_expenses": total_expenses,
+            "management_fee": management_fee,
+            "platform_fee": platform_fee,
+            "expenses": expenses,
+            "balance": net_to_owner,
+            "net_to_owner": net_to_owner,
+            "payments": payments,
+            "scheduled_repairs": scheduled_repairs,
+            "rental_type": "short_term",
+            "created_at": datetime.now(timezone.utc)
         }
-    ]
-    
-    total_expenses = sum([e["amount"] for e in expenses])
-    net_to_owner = total_booking_revenue - total_expenses
-    
-    # Sample payment record - short-term rental bookings with check-in dates
-    today = datetime.now()
-    payments = [
-        {
-            "tenant_name": "Sarah & Mike Johnson",
-            "amount": nightly_rate * 5,
-            "date": (datetime.now() - timedelta(days=25)).isoformat(),
-            "payment_method": "Airbnb",
-            "nights": 5,
-            "check_in": (today - timedelta(days=3)).strftime("%Y-%m-%d"),
-            "check_out": (today + timedelta(days=2)).strftime("%Y-%m-%d"),
-            "status": "checked_in"
-        },
-        {
-            "tenant_name": "Emily Rodriguez",
-            "amount": nightly_rate * 3,
-            "date": (datetime.now() - timedelta(days=18)).isoformat(),
-            "payment_method": "VRBO",
-            "nights": 3,
-            "check_in": today.strftime("%Y-%m-%d"),
-            "check_out": (today + timedelta(days=3)).strftime("%Y-%m-%d"),
-            "status": "checking_in_today"
-        },
-        {
-            "tenant_name": "David & Lisa Chen",
-            "amount": nightly_rate * 7,
-            "date": (datetime.now() - timedelta(days=12)).isoformat(),
-            "payment_method": "Airbnb",
-            "nights": 7,
-            "check_in": (today + timedelta(days=5)).strftime("%Y-%m-%d"),
-            "check_out": (today + timedelta(days=12)).strftime("%Y-%m-%d"),
-            "status": "upcoming"
-        },
-        {
-            "tenant_name": "Marcus Williams",
-            "amount": nightly_rate * 4,
-            "date": (datetime.now() - timedelta(days=5)).isoformat(),
-            "payment_method": "Direct Booking",
-            "nights": 4,
-            "check_in": (today + timedelta(days=14)).strftime("%Y-%m-%d"),
-            "check_out": (today + timedelta(days=18)).strftime("%Y-%m-%d"),
-            "status": "upcoming"
-        },
-        {
-            "tenant_name": "Jennifer Taylor",
-            "amount": nightly_rate * 3,
-            "date": datetime.now().isoformat(),
-            "payment_method": "Airbnb",
-            "nights": 3,
-            "check_in": (today + timedelta(days=20)).strftime("%Y-%m-%d"),
-            "check_out": (today + timedelta(days=23)).strftime("%Y-%m-%d"),
-            "status": "upcoming"
-        }
-    ]
-    
-    # Scheduled repairs between guests
-    scheduled_repairs = [
-        {
-            "description": "Deep clean and HVAC maintenance",
-            "scheduled_date": (today + timedelta(days=3)).strftime("%Y-%m-%d"),
-            "estimated_cost": 250.00,
-            "vendor": "CleanPro Services",
-            "status": "scheduled",
-            "notes": "Between Emily Rodriguez checkout and David & Lisa Chen check-in"
-        },
-        {
-            "description": "Kitchen faucet replacement",
-            "scheduled_date": (today + timedelta(days=4)).strftime("%Y-%m-%d"),
-            "estimated_cost": 180.00,
-            "vendor": "Quick Fix Plumbing",
-            "status": "scheduled",
-            "notes": "Repair window before next guest arrival"
-        },
-        {
-            "description": "Touch-up paint in bedroom",
-            "scheduled_date": (today + timedelta(days=13)).strftime("%Y-%m-%d"),
-            "estimated_cost": 150.00,
-            "vendor": "ColorPro Painting",
-            "status": "scheduled",
-            "notes": "After Chen checkout, before Williams check-in"
-        }
-    ]
-    
-    statement_id = str(uuid.uuid4())
-    statement_data = {
-        "_id": statement_id,
-        "property_id": property_data["_id"],
-        "property_address": property_data.get("address", "Sample Property"),
-        "month": current_month,
-        "year": current_year,
-        "nightly_rate": nightly_rate,
-        "nights_booked": nights_booked,
-        "occupancy_rate": round((nights_booked / 30) * 100, 1),
-        "rent_collected": total_booking_revenue,
-        "total_revenue": total_booking_revenue,
-        "total_expenses": total_expenses,
-        "management_fee": management_fee,
-        "platform_fee": platform_fee,
-        "expenses": expenses,
-        "balance": net_to_owner,
-        "net_to_owner": net_to_owner,
-        "payments": payments,
-        "scheduled_repairs": scheduled_repairs,
-        "rental_type": "short_term",
-        "created_at": datetime.now(timezone.utc)
-    }
-    
-    await db.statements.insert_one(statement_data)
-    statement_data["id"] = statement_data.pop("_id")
+        
+        # Check if statement already exists for this month/year/property
+        existing = await db.statements.find_one({
+            "property_id": property_data["_id"],
+            "month": month,
+            "year": year
+        })
+        
+        if not existing:
+            await db.statements.insert_one(statement_data)
+            statements_created.append(f"{month}/{year}")
+        
+        # Also create corresponding expenses
+        for expense in expenses[:3]:  # Add first 3 expenses as separate expense records
+            expense_id = str(uuid.uuid4())
+            expense_record = {
+                "_id": expense_id,
+                "property_id": property_data["_id"],
+                "amount": expense["amount"],
+                "category": expense["category"],
+                "date": datetime(year, month, 15),
+                "description": expense["description"],
+                "created_at": datetime.now(timezone.utc)
+            }
+            
+            # Check if similar expense already exists
+            existing_expense = await db.expenses.find_one({
+                "property_id": property_data["_id"],
+                "category": expense["category"],
+                "date": datetime(year, month, 15)
+            })
+            
+            if not existing_expense:
+                await db.expenses.insert_one(expense_record)
     
     return {
-        "message": "Sample short-term rental statement generated successfully",
-        "statement": statement_data
+        "message": "Sample data generated successfully",
+        "statements_created": statements_created,
+        "note": "Generated 6 months of historical data for dashboard trends"
     }
 
 @api_router.get("/statements")
