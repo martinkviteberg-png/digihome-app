@@ -169,9 +169,25 @@ export default function StatementsScreen() {
           <Text style={styles.headerTitle}>Statements</Text>
           <Text style={styles.headerSubtitle}>{statements.length} statements</Text>
         </View>
-        <TouchableOpacity style={styles.filterButton}>
-          <Ionicons name="filter" size={20} color="#fff" />
-        </TouchableOpacity>
+        <View style={styles.headerButtons}>
+          <TouchableOpacity 
+            style={styles.generateButton}
+            onPress={generateSampleStatement}
+            disabled={generating}
+          >
+            {generating ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <>
+                <Ionicons name="add-circle" size={20} color="#fff" />
+                <Text style={styles.generateButtonText}>Sample</Text>
+              </>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.filterButton}>
+            <Ionicons name="filter" size={20} color="#fff" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {statements.length === 0 && !loading ? (
