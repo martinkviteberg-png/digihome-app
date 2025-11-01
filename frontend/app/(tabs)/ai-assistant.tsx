@@ -32,15 +32,53 @@ export default function AIAssistantScreen() {
   const flatListRef = useRef<FlatList>(null);
 
   useEffect(() => {
-    // Welcome message
-    setMessages([
+    // Example conversation showing guest issue resolution
+    const exampleConversation: Message[] = [
       {
         id: '1',
-        text: "Hello! I'm your DigiHome AI Assistant. I can help you with insights about your properties, earnings, trends, and maintenance. Try asking me:\n\n• Who's checking in today?\n• What repairs are scheduled?\n• How much have I earned this month?\n• What are my expense trends?\n• Show me occupancy rates",
-        isUser: false,
-        timestamp: new Date(),
+        text: "Hi, I'm staying at your property on Oak Street. The dishwasher isn't working - it won't start at all.",
+        isUser: true,
+        timestamp: new Date(Date.now() - 180000), // 3 minutes ago
+        userName: "Emily Rodriguez",
+        userImage: "https://i.pravatar.cc/150?img=5"
       },
-    ]);
+      {
+        id: '2',
+        text: "Hello Emily! Thank you for reporting this issue. I'm sorry to hear about the dishwasher problem. I've logged this in our maintenance system. Could you please provide a photo of the dishwasher and let me know if there are any error codes or lights displayed?",
+        isUser: false,
+        timestamp: new Date(Date.now() - 170000),
+      },
+      {
+        id: '3',
+        text: "Sure! Here's a photo. The power button lights up but nothing happens when I press start. No error codes showing. I also noticed the door doesn't seem to latch properly.",
+        isUser: true,
+        timestamp: new Date(Date.now() - 150000),
+        userName: "Emily Rodriguez",
+        userImage: "https://i.pravatar.cc/150?img=5"
+      },
+      {
+        id: '4',
+        text: "Thank you for the additional details and photo, Emily! 🔧\n\nI've created a maintenance report which you can follow live here: digihome.app/reports/DH-2024-1847\n\n✅ Maintenance scheduled:\n📅 Date: Today, November 1st\n⏰ Time: 2:00 PM - 4:00 PM\n👷 Technician: Mike Thompson - Quick Fix Appliances\n📞 Contact: (555) 123-4567\n\nMike will call 15 minutes before arrival. In the meantime, I've credited your account $25 for the inconvenience. Is there anything else you need?",
+        isUser: false,
+        timestamp: new Date(Date.now() - 120000),
+      },
+      {
+        id: '5',
+        text: "That's perfect, thank you so much! Really appreciate the quick response and the credit. 😊",
+        isUser: true,
+        timestamp: new Date(Date.now() - 60000),
+        userName: "Emily Rodriguez",
+        userImage: "https://i.pravatar.cc/150?img=5"
+      },
+      {
+        id: '6',
+        text: "You're very welcome, Emily! We're here to make your stay as comfortable as possible. Mike will be there this afternoon. If you need anything else, just let me know! Enjoy your stay! ✨",
+        isUser: false,
+        timestamp: new Date(Date.now() - 30000),
+      },
+    ];
+    
+    setMessages(exampleConversation);
   }, []);
 
   const sendMessage = async () => {
