@@ -30,7 +30,8 @@ export default function OnboardingScreen() {
   const [bedrooms, setBedrooms] = useState('2');
   const [bathrooms, setBathrooms] = useState('1');
   const [photos, setPhotos] = useState<string[]>([]);
-  const [availableFrom, setAvailableFrom] = useState('');
+  const [availableFrom, setAvailableFrom] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [loading, setLoading] = useState(false);
   const [enhancingPhoto, setEnhancingPhoto] = useState<number | null>(null);
   
