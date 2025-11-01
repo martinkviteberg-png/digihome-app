@@ -686,11 +686,8 @@ async def get_dashboard_stats(request: Request):
     total_rent_collected = sum([s.get("rent_collected", 0) for s in current_statements])
     total_revenue = sum([s.get("total_revenue", s.get("rent_collected", 0)) for s in current_statements])
     
-    # Get expenses
-    expenses = await db.expenses.find({"property_id": {"$in": property_ids}}).to_list(1000)
-    total_expenses = sum([e["amount"] for e in expenses])
-    
-    # Add expenses from statements
+    # Get expenses ONLY from current month statements (not from expenses table to avoid duplication)
+    total_expenses = 0
     for stmt in current_statements:
         total_expenses += sum([e["amount"] for e in stmt.get("expenses", [])])
     
@@ -703,10 +700,10 @@ async def get_dashboard_stats(request: Request):
     total_nights_booked = sum([s.get("nights_booked", 0) for s in current_statements])
     avg_occupancy_rate = (total_nights_booked / total_nights_possible * 100) if total_nights_possible > 0 else 0
     
-    # Calculate ADR (Average Daily Rate)
-    total_bookings = sum([len(s.get("payments", [])) for s in current_statements])
-    avg_nightly_rates = [s.get("nightly_rate", 0) for s in current_statements if s.get("nightly_rate")]
-    adr = sum(avg_nightly_rates) / len(avg_nightly_rates) if avg_nightly_rates else 0
+    # Calculate ADR (Average Daily Rate) - use weighted average by nights
+    total_revenue_for_adr = sum([s.get("nightly_rate", 0) * s.get("nights_booked", 0) for s in current_statements if s.get("nightly_rate")])
+    total_nights_for_adr = sum([s.get("nights_booked", 0) for s in current_statements if s.get("nightly_rate")])
+    adr = (total_revenue_for_adr / total_nights_for_adr) if total_nights_for_adr > 0 else 0
     
     # Revenue trend for last 6 months
     revenue_trend = []
