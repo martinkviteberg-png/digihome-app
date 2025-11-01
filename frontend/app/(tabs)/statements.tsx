@@ -160,14 +160,20 @@ export default function StatementsScreen() {
 
           {item.payments.length > 0 && (
             <View style={styles.detailSection}>
-              <Text style={styles.detailTitle}>Payment History</Text>
+              <Text style={styles.detailTitle}>Booking History</Text>
               {item.payments.map((payment, index) => (
                 <View key={index} style={styles.paymentRow}>
-                  <View>
+                  <View style={{ flex: 1 }}>
                     <Text style={styles.paymentTenant}>{payment.tenant_name}</Text>
-                    <Text style={styles.paymentDate}>
-                      {format(new Date(payment.date), 'MMM dd, yyyy')}
-                    </Text>
+                    <View style={styles.paymentMeta}>
+                      <Text style={styles.paymentDate}>
+                        {format(new Date(payment.date), 'MMM dd, yyyy')}
+                      </Text>
+                      {payment.nights && (
+                        <Text style={styles.paymentNights}> • {payment.nights} nights</Text>
+                      )}
+                      <Text style={styles.paymentMethod}> • {payment.payment_method}</Text>
+                    </View>
                   </View>
                   <Text style={styles.paymentAmount}>${payment.amount.toFixed(2)}</Text>
                 </View>
