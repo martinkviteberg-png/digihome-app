@@ -874,6 +874,12 @@ async def ai_chat_assistant(data: AIAssistantRequest, request: Request):
     
     return {"response": response}
 
+# Mount static files for web dashboard BEFORE router to avoid conflicts
+dashboard_path = ROOT_DIR / "dashboard-static"
+if dashboard_path.exists():
+    app.mount("/web-ui", StaticFiles(directory=str(dashboard_path), html=True), name="dashboard")
+    logger.info(f"Web dashboard mounted at /web-ui")
+
 # Include router
 app.include_router(api_router)
 
