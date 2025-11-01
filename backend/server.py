@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Cookie
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +7,13 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+import requests
+import base64
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,40 +23,507 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Password hashing
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Create a router with the /api prefix
+# Create the main app
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
+# Emergent LLM Key
+EMERGENT_LLM_KEY = os.getenv("EMERGENT_LLM_KEY")
 
-# Define Models
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+# ===== MODELS =====
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class User(BaseModel):
+    id: str = Field(alias="_id")
+    email: str
+    name: str
+    picture: Optional[str] = None
+    password_hash: Optional[str] = None
+    google_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
+    class Config:
+        populate_by_name = True
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class UserSession(BaseModel):
+    user_id: str
+    session_token: str
+    expires_at: datetime
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+class RegisterRequest(BaseModel):
+    email: str
+    password: str
+    name: str
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+class LoginRequest(BaseModel):
+    email: str
+    password: str
 
-# Include the router in the main app
+class Property(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), alias="_id")
+    owner_id: str
+    address: str
+    property_type: str
+    bedrooms: int
+    bathrooms: int
+    rent_amount: float
+    photos: List[str] = []
+    status: str = "vacant"  # vacant, occupied, maintenance
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
+    class Config:
+        populate_by_name = True
+
+class PropertyCreate(BaseModel):
+    address: str
+    property_type: str
+    bedrooms: int
+    bathrooms: int
+    rent_amount: float
+    photos: List[str] = []
+    status: str = "vacant"
+
+class Expense(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), alias="_id")
+    property_id: str
+    amount: float
+    category: str
+    date: datetime
+    description: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
+    class Config:
+        populate_by_name = True
+
+class ExpenseCreate(BaseModel):
+    property_id: str
+    amount: float
+    category: str
+    date: datetime
+    description: str
+
+class Payment(BaseModel):
+    property_id: str
+    amount: float
+    date: datetime
+    tenant_name: str
+    payment_method: str
+
+class Statement(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()), alias="_id")
+    property_id: str
+    month: int
+    year: int
+    rent_collected: float
+    expenses: List[dict] = []
+    balance: float
+    payments: List[dict] = []
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    
+    class Config:
+        populate_by_name = True
+
+class StatementCreate(BaseModel):
+    property_id: str
+    month: int
+    year: int
+    rent_collected: float
+    expenses: List[dict] = []
+    balance: float
+    payments: List[dict] = []
+
+class AIAssistantRequest(BaseModel):
+    message: str
+    context: Optional[dict] = None
+
+class DashboardStats(BaseModel):
+    total_properties: int
+    occupied_properties: int
+    vacant_properties: int
+    total_rent_collected: float
+    total_expenses: float
+    net_income: float
+    occupancy_rate: float
+
+# ===== AUTH HELPERS =====
+
+async def get_current_user(request: Request) -> Optional[User]:
+    # Check session_token from cookie first, then Authorization header
+    session_token = request.cookies.get("session_token")
+    
+    if not session_token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            session_token = auth_header.replace("Bearer ", "")
+    
+    if not session_token:
+        return None
+    
+    # Find session
+    session = await db.user_sessions.find_one({"session_token": session_token})
+    if not session:
+        return None
+    
+    # Check expiry
+    if session["expires_at"] < datetime.now(timezone.utc):
+        return None
+    
+    # Get user
+    user_doc = await db.users.find_one({"_id": session["user_id"]})
+    if not user_doc:
+        return None
+    
+    user_doc["id"] = user_doc.pop("_id")
+    return User(**user_doc)
+
+async def create_session(user_id: str) -> str:
+    session_token = str(uuid.uuid4())
+    session = UserSession(
+        user_id=user_id,
+        session_token=session_token,
+        expires_at=datetime.now(timezone.utc) + timedelta(days=7)
+    )
+    await db.user_sessions.insert_one(session.dict())
+    return session_token
+
+# ===== AUTH ROUTES =====
+
+@api_router.post("/auth/register")
+async def register(data: RegisterRequest):
+    # Check if user exists
+    existing = await db.users.find_one({"email": data.email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create user
+    user_id = str(uuid.uuid4())
+    user = {
+        "_id": user_id,
+        "email": data.email,
+        "name": data.name,
+        "password_hash": pwd_context.hash(data.password),
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.users.insert_one(user)
+    
+    # Create session
+    session_token = await create_session(user_id)
+    
+    return {
+        "user": {"id": user_id, "email": data.email, "name": data.name},
+        "session_token": session_token
+    }
+
+@api_router.post("/auth/login")
+async def login(data: LoginRequest):
+    # Find user
+    user = await db.users.find_one({"email": data.email})
+    if not user or not user.get("password_hash"):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Verify password
+    if not pwd_context.verify(data.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # Create session
+    session_token = await create_session(user["_id"])
+    
+    return {
+        "user": {"id": user["_id"], "email": user["email"], "name": user["name"]},
+        "session_token": session_token
+    }
+
+@api_router.get("/auth/session")
+async def get_session_data(request: Request):
+    session_id = request.headers.get("X-Session-ID")
+    if not session_id:
+        raise HTTPException(status_code=400, detail="Session ID required")
+    
+    # Call Emergent auth service
+    response = requests.get(
+        "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+        headers={"X-Session-ID": session_id}
+    )
+    
+    if response.status_code != 200:
+        raise HTTPException(status_code=401, detail="Invalid session")
+    
+    data = response.json()
+    
+    # Check if user exists, create if not
+    user = await db.users.find_one({"email": data["email"]})
+    if not user:
+        user_id = str(uuid.uuid4())
+        user = {
+            "_id": user_id,
+            "email": data["email"],
+            "name": data["name"],
+            "picture": data.get("picture"),
+            "google_id": data["id"],
+            "created_at": datetime.now(timezone.utc)
+        }
+        await db.users.insert_one(user)
+    else:
+        user_id = user["_id"]
+    
+    # Create our session
+    session_token = await create_session(user_id)
+    
+    return {
+        "user": {"id": user_id, "email": data["email"], "name": data["name"], "picture": data.get("picture")},
+        "session_token": session_token
+    }
+
+@api_router.get("/auth/me")
+async def get_me(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+@api_router.post("/auth/logout")
+async def logout(request: Request):
+    session_token = request.cookies.get("session_token")
+    if session_token:
+        await db.user_sessions.delete_one({"session_token": session_token})
+    return {"message": "Logged out"}
+
+# ===== PROPERTY ROUTES =====
+
+@api_router.post("/properties")
+async def create_property(data: PropertyCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    property_id = str(uuid.uuid4())
+    property_data = data.dict()
+    property_data["_id"] = property_id
+    property_data["owner_id"] = user.id
+    property_data["created_at"] = datetime.now(timezone.utc)
+    
+    await db.properties.insert_one(property_data)
+    property_data["id"] = property_data.pop("_id")
+    return property_data
+
+@api_router.get("/properties")
+async def get_properties(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    properties = await db.properties.find({"owner_id": user.id}).to_list(100)
+    for prop in properties:
+        prop["id"] = prop.pop("_id")
+    return properties
+
+@api_router.get("/properties/{property_id}")
+async def get_property(property_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    prop = await db.properties.find_one({"_id": property_id, "owner_id": user.id})
+    if not prop:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    prop["id"] = prop.pop("_id")
+    return prop
+
+@api_router.put("/properties/{property_id}")
+async def update_property(property_id: str, data: PropertyCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    result = await db.properties.update_one(
+        {"_id": property_id, "owner_id": user.id},
+        {"$set": data.dict()}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    return {"message": "Property updated"}
+
+@api_router.delete("/properties/{property_id}")
+async def delete_property(property_id: str, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    result = await db.properties.delete_one({"_id": property_id, "owner_id": user.id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    return {"message": "Property deleted"}
+
+# ===== EXPENSE ROUTES =====
+
+@api_router.post("/expenses")
+async def create_expense(data: ExpenseCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Verify property ownership
+    prop = await db.properties.find_one({"_id": data.property_id, "owner_id": user.id})
+    if not prop:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    expense_id = str(uuid.uuid4())
+    expense_data = data.dict()
+    expense_data["_id"] = expense_id
+    expense_data["created_at"] = datetime.now(timezone.utc)
+    
+    await db.expenses.insert_one(expense_data)
+    expense_data["id"] = expense_data.pop("_id")
+    return expense_data
+
+@api_router.get("/expenses")
+async def get_expenses(property_id: Optional[str] = None, request: Request = None):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Get all properties owned by user
+    user_properties = await db.properties.find({"owner_id": user.id}).to_list(100)
+    property_ids = [prop["_id"] for prop in user_properties]
+    
+    query = {"property_id": {"$in": property_ids}}
+    if property_id:
+        query = {"property_id": property_id}
+    
+    expenses = await db.expenses.find(query).to_list(1000)
+    for expense in expenses:
+        expense["id"] = expense.pop("_id")
+    return expenses
+
+# ===== STATEMENT ROUTES =====
+
+@api_router.post("/statements")
+async def create_statement(data: StatementCreate, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Verify property ownership
+    prop = await db.properties.find_one({"_id": data.property_id, "owner_id": user.id})
+    if not prop:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    statement_id = str(uuid.uuid4())
+    statement_data = data.dict()
+    statement_data["_id"] = statement_id
+    statement_data["created_at"] = datetime.now(timezone.utc)
+    
+    await db.statements.insert_one(statement_data)
+    statement_data["id"] = statement_data.pop("_id")
+    return statement_data
+
+@api_router.get("/statements")
+async def get_statements(property_id: Optional[str] = None, request: Request = None):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Get all properties owned by user
+    user_properties = await db.properties.find({"owner_id": user.id}).to_list(100)
+    property_ids = [prop["_id"] for prop in user_properties]
+    
+    query = {"property_id": {"$in": property_ids}}
+    if property_id:
+        query = {"property_id": property_id}
+    
+    statements = await db.statements.find(query).sort("year", -1).sort("month", -1).to_list(1000)
+    for statement in statements:
+        statement["id"] = statement.pop("_id")
+    return statements
+
+# ===== DASHBOARD ROUTES =====
+
+@api_router.get("/dashboard/stats")
+async def get_dashboard_stats(request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Get all user properties
+    properties = await db.properties.find({"owner_id": user.id}).to_list(100)
+    property_ids = [prop["_id"] for prop in properties]
+    
+    total_properties = len(properties)
+    occupied_properties = len([p for p in properties if p["status"] == "occupied"])
+    vacant_properties = len([p for p in properties if p["status"] == "vacant"])
+    
+    # Get statements for current month
+    current_month = datetime.now().month
+    current_year = datetime.now().year
+    
+    statements = await db.statements.find({
+        "property_id": {"$in": property_ids},
+        "month": current_month,
+        "year": current_year
+    }).to_list(1000)
+    
+    total_rent_collected = sum([s["rent_collected"] for s in statements])
+    
+    # Get expenses
+    expenses = await db.expenses.find({"property_id": {"$in": property_ids}}).to_list(1000)
+    total_expenses = sum([e["amount"] for e in expenses])
+    
+    net_income = total_rent_collected - total_expenses
+    occupancy_rate = (occupied_properties / total_properties * 100) if total_properties > 0 else 0
+    
+    return DashboardStats(
+        total_properties=total_properties,
+        occupied_properties=occupied_properties,
+        vacant_properties=vacant_properties,
+        total_rent_collected=total_rent_collected,
+        total_expenses=total_expenses,
+        net_income=net_income,
+        occupancy_rate=occupancy_rate
+    )
+
+# ===== AI ASSISTANT ROUTES =====
+
+@api_router.post("/ai/assistant")
+async def ai_assistant(data: AIAssistantRequest, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Create system message for property onboarding assistant
+    system_message = """
+    You are a helpful property management assistant for DigiHome. 
+    Help users with property onboarding by:
+    - Answering questions about property details
+    - Suggesting typical values for bedrooms, bathrooms, rent amounts
+    - Explaining property types (apartment, house, condo, etc.)
+    - Providing tips on property management
+    Keep responses brief, friendly, and helpful.
+    """
+    
+    # Initialize LLM chat
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"user_{user.id}_assistant",
+        system_message=system_message
+    ).with_model("openai", "gpt-4o-mini")
+    
+    # Create user message
+    user_message = UserMessage(text=data.message)
+    
+    # Get response
+    response = await chat.send_message(user_message)
+    
+    return {"response": response}
+
+# Include router
 app.include_router(api_router)
 
 app.add_middleware(
@@ -63,7 +534,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
