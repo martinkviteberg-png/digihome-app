@@ -217,7 +217,7 @@ export default function AIAssistantScreen() {
         </View>
       </View>
 
-      {messages.length === 1 && (
+      {messages.length === 1 && false && (
         <View style={styles.suggestionsContainer}>
           <Text style={styles.suggestionsTitle}>Quick questions:</Text>
           <View style={styles.suggestionsGrid}>
