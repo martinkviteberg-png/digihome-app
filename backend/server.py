@@ -892,11 +892,11 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# Mount static files for web dashboard
+# Mount static files for web dashboard at /api/web-ui
 dashboard_path = ROOT_DIR / "dashboard-static"
 if dashboard_path.exists():
-    app.mount("/web", StaticFiles(directory=str(dashboard_path), html=True), name="dashboard")
-    logger.info(f"Web dashboard mounted at /web")
+    app.mount("/api/web-ui", StaticFiles(directory=str(dashboard_path), html=True), name="dashboard")
+    logger.info(f"Web dashboard mounted at /api/web-ui")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
