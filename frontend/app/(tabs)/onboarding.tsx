@@ -98,8 +98,8 @@ export default function OnboardingScreen() {
   };
 
   const handleSubmit = async () => {
-    if (!address || !rentAmount) {
-      Alert.alert('Error', 'Please fill in all required fields');
+    if (!address) {
+      Alert.alert('Error', 'Please enter an address');
       return;
     }
 
@@ -113,7 +113,7 @@ export default function OnboardingScreen() {
           property_type: propertyType,
           bedrooms: parseInt(bedrooms),
           bathrooms: parseInt(bathrooms),
-          rent_amount: parseFloat(rentAmount),
+          rent_amount: 0, // Will be set by AI pricing tool
           photos,
           status,
         },
@@ -129,7 +129,6 @@ export default function OnboardingScreen() {
       setPropertyType('apartment');
       setBedrooms('2');
       setBathrooms('1');
-      setRentAmount('');
       setPhotos([]);
       setStatus('vacant');
     } catch (error: any) {
