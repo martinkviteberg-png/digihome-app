@@ -168,7 +168,7 @@ export default function VendorMarketplace() {
                 <div className="flex items-center gap-2 mb-1">
                   <h3 className="text-lg font-bold text-white">{vendor.name}</h3>
                   {vendor.verified && (
-                    <Shield className="w-4 h-4 text-blue-500" title="Verified Vendor" />
+                    <Shield className="w-4 h-4 text-blue-500" />
                   )}
                 </div>
                 <p className="text-sm text-gray-400">{vendor.category}</p>
