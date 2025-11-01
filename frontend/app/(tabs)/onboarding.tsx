@@ -22,8 +22,6 @@ import { useRouter } from 'expo-router';
 
 const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
 
-const API_URL = Constants.expoConfig?.extra?.EXPO_PUBLIC_BACKEND_URL || process.env.EXPO_PUBLIC_BACKEND_URL;
-
 export default function OnboardingScreen() {
   const router = useRouter();
   const [address, setAddress] = useState('');
