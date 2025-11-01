@@ -712,6 +712,61 @@ async def ai_assistant(data: AIAssistantRequest, request: Request):
     
     return {"response": response}
 
+@api_router.post("/ai/chat-assistant")
+async def ai_chat_assistant(data: AIAssistantRequest, request: Request):
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Extract context
+    context = data.context or {}
+    
+    # Build detailed context string
+    context_str = f"""
+    You are an intelligent property management assistant for DigiHome, a short-term rental platform.
+    You have access to the following data about the user's portfolio:
+    
+    PROPERTIES: {len(context.get('properties', []))} total properties
+    {chr(10).join([f"- {p.get('address', 'Unknown')}: {p.get('property_type', 'N/A')}, {p.get('bedrooms', 0)} beds, Status: {p.get('status', 'N/A')}" for p in context.get('properties', [])[:5]])}
+    
+    DASHBOARD STATS:
+    - Total Properties: {context.get('stats', {}).get('total_properties', 0)}
+    - Occupied: {context.get('stats', {}).get('occupied_properties', 0)}
+    - Vacant: {context.get('stats', {}).get('vacant_properties', 0)}
+    - Average Occupancy Rate: {context.get('stats', {}).get('avg_occupancy_rate', 0)}%
+    - ADR (Average Daily Rate): ${context.get('stats', {}).get('adr', 0)}
+    - Total Revenue: ${context.get('stats', {}).get('total_revenue', 0)}
+    - Total Expenses: ${context.get('stats', {}).get('total_expenses', 0)}
+    - Net Income: ${context.get('stats', {}).get('net_income', 0)}
+    - Nights Booked: {context.get('stats', {}).get('total_nights_booked', 0)}
+    
+    RECENT EXPENSES (Maintenance & Repairs):
+    {chr(10).join([f"- ${e.get('amount', 0)}: {e.get('category', 'N/A')} - {e.get('description', 'N/A')}" for e in context.get('expenses', [])[:10]])}
+    
+    RECENT STATEMENTS:
+    {chr(10).join([f"- {s.get('month', 0)}/{s.get('year', 0)}: Revenue ${s.get('rent_collected', 0)}, Expenses ${s.get('total_expenses', 0)}, Net ${s.get('balance', 0)}" for s in context.get('statements', [])[:5]])}
+    
+    Answer the user's questions based on this data. Be conversational, helpful, and provide specific insights.
+    If asked about trends, compare current data with historical data if available.
+    Format numbers with commas and currency symbols for readability.
+    Keep responses concise but informative.
+    """
+    
+    # Initialize LLM chat
+    chat = LlmChat(
+        api_key=EMERGENT_LLM_KEY,
+        session_id=f"user_{user.id}_chat_assistant",
+        system_message=context_str
+    ).with_model("openai", "gpt-4o-mini")
+    
+    # Create user message
+    user_message = UserMessage(text=data.message)
+    
+    # Get response
+    response = await chat.send_message(user_message)
+    
+    return {"response": response}
+
 # Include router
 app.include_router(api_router)
 
