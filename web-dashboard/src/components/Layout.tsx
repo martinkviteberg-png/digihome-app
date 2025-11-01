@@ -1,13 +1,12 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Sparkles, Users, Package, Home, Settings } from 'lucide-react';
+import { LayoutDashboard, Sparkles, Users, Package, Link2 } from 'lucide-react';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'AI Engine', href: '/ai-engine', icon: Sparkles },
   { name: 'Vendors', href: '/vendors', icon: Users },
   { name: 'Inventory', href: '/inventory', icon: Package },
-  { name: 'Properties', href: '/properties', icon: Home },
-  { name: 'Settings', href: '/settings', icon: Settings },
+  { name: 'PMS Integration', href: '/pms', icon: Link2 },
 ];
 
 export default function Layout() {
