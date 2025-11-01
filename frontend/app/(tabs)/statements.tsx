@@ -320,6 +320,30 @@ const styles = StyleSheet.create({
     color: '#aaa',
     marginTop: 4,
   },
+  metricsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+    flexWrap: 'wrap',
+  },
+  metricBadge: {
+    flex: 1,
+    minWidth: 90,
+    backgroundColor: '#2a2a3e',
+    padding: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  metricLabel: {
+    fontSize: 10,
+    color: '#aaa',
+    marginBottom: 4,
+  },
+  metricValue: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#cf97fc',
+  },
   statementAmount: {
     alignItems: 'flex-end',
   },
