@@ -61,7 +61,7 @@ export default function AIAssistantScreen() {
       },
       {
         id: '4',
-        text: "Thank you for those details, Emily. I've created a maintenance report and scheduled a repair.\n\nReport Number: DH-2024-1847\nTrack Status: digihome.app/reports/DH-2024-1847\n\nScheduled Maintenance:\nDate: Today, November 1st, 2025\nTime: 2:00 PM - 4:00 PM\nTechnician: Mike Thompson\nCompany: Quick Fix Appliances\nContact: (555) 123-4567\n\nThe technician will call you 15 minutes before arrival. Based on your description, this appears to be a door latch sensor issue which should be straightforward to fix.\n\nI've also applied a $25 credit to your account for the inconvenience. Is there anything else you need?",
+        text: "Thank you for those details and the photo, Emily. I've created a maintenance report and scheduled a repair.\n\nReport Number: DH-2024-1847\nTrack Status: digihome.app/reports/DH-2024-1847\n\nScheduled Maintenance:\nDate: Today, November 1st, 2025\nTime: 2:00 PM - 4:00 PM\nTechnician: Mike Thompson\nCompany: Quick Fix Appliances\nContact: (555) 123-4567\n\nThe technician will call you 15 minutes before arrival. Based on your description and photo, this appears to be a door latch sensor issue which should be straightforward to fix.\n\nI've also applied a $25 credit to your account for the inconvenience. Is there anything else you need?",
         isUser: false,
         timestamp: new Date(Date.now() - 60000),
       },
