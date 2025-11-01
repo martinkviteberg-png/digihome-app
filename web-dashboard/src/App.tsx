@@ -9,7 +9,7 @@ import './index.css';
 
 function App() {
   return (
-    <Router basename="/web-dashboard">
+    <Router>
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
