@@ -452,13 +452,19 @@ async def generate_sample_statement(request: Request):
     # Generate statements for last 6 months to populate dashboard trends
     statements_created = []
     
+    # Start from current month (i=0) and go back
     for i in range(6):
-        month = (current_month - i - 1) % 12 + 1
-        year = current_year if current_month > i else current_year - 1
+        # Calculate month/year - i=0 is current month
+        if current_month - i <= 0:
+            month = (current_month - i + 12)
+            year = current_year - 1
+        else:
+            month = current_month - i
+            year = current_year
         
-        # Vary the data for each month
-        nightly_rate = property_data.get("rent_amount", 180) + (i * 10)  # Start at $180/night
-        nights_booked = 20 + (i * 1)  # Gradual increase in bookings
+        # Vary the data for each month (better for more recent months)
+        nightly_rate = property_data.get("rent_amount", 180) + ((5 - i) * 10)  # Higher for recent months
+        nights_booked = 20 + ((5 - i) * 1)  # More bookings for recent months
         total_booking_revenue = nightly_rate * nights_booked
         
         platform_fee = total_booking_revenue * 0.10  # Reduced to 10%
