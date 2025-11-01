@@ -29,7 +29,6 @@ export default function OnboardingScreen() {
   const [bedrooms, setBedrooms] = useState('2');
   const [bathrooms, setBathrooms] = useState('1');
   const [photos, setPhotos] = useState<string[]>([]);
-  const [status, setStatus] = useState('vacant');
   const [availableFrom, setAvailableFrom] = useState('');
   const [loading, setLoading] = useState(false);
   const [enhancingPhoto, setEnhancingPhoto] = useState<number | null>(null);
@@ -41,7 +40,6 @@ export default function OnboardingScreen() {
   const [assistantLoading, setAssistantLoading] = useState(false);
 
   const propertyTypes = ['apartment', 'house', 'condo', 'townhouse', 'studio'];
-  const statuses = ['vacant', 'occupied', 'maintenance'];
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
