@@ -271,28 +271,6 @@ export default function OnboardingScreen() {
                 />
               </View>
             </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Status</Text>
-              <View style={styles.chipContainer}>
-                {statuses.map((s) => (
-                  <TouchableOpacity
-                    key={s}
-                    style={[styles.chip, status === s && styles.chipActive]}
-                    onPress={() => setStatus(s)}
-                  >
-                    <Text
-                      style={[
-                        styles.chipText,
-                        status === s && styles.chipTextActive,
-                      ]}
-                    >
-                      {s}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
           </View>
 
           <View style={styles.section}>
