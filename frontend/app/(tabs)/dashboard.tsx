@@ -22,9 +22,20 @@ interface DashboardStats {
   occupied_properties: number;
   vacant_properties: number;
   total_rent_collected: number;
+  total_revenue: number;
   total_expenses: number;
   net_income: number;
   occupancy_rate: number;
+  avg_occupancy_rate: number;
+  adr: number;
+  total_nights_booked: number;
+  revenue_trend: Array<{
+    month: number;
+    year: number;
+    revenue: number;
+    nights_booked: number;
+    occupancy_rate: number;
+  }>;
 }
 
 export default function DashboardScreen() {
