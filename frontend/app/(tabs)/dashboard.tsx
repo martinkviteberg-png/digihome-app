@@ -124,28 +124,26 @@ export default function DashboardScreen() {
 
             <View style={styles.metricCard}>
               <View style={styles.metricIcon}>
-                <Ionicons name="checkmark-circle" size={24} color="#4ade80" />
+                <Ionicons name="calendar" size={24} color="#4ade80" />
               </View>
-              <Text style={styles.metricValue}>{stats.occupied_properties}</Text>
-              <Text style={styles.metricLabel}>Occupied</Text>
+              <Text style={styles.metricValue}>{stats.avg_occupancy_rate.toFixed(1)}%</Text>
+              <Text style={styles.metricLabel}>Avg Occupancy</Text>
             </View>
 
             <View style={styles.metricCard}>
               <View style={styles.metricIcon}>
-                <Ionicons name="pie-chart" size={24} color="#facc15" />
+                <Ionicons name="cash" size={24} color="#facc15" />
               </View>
-              <Text style={styles.metricValue}>{stats.occupancy_rate.toFixed(1)}%</Text>
-              <Text style={styles.metricLabel}>Occupancy Rate</Text>
+              <Text style={styles.metricValue}>${stats.adr.toFixed(0)}</Text>
+              <Text style={styles.metricLabel}>ADR (Nightly)</Text>
             </View>
 
             <View style={styles.metricCard}>
               <View style={styles.metricIcon}>
-                <Ionicons name="cash" size={24} color="#60a5fa" />
+                <Ionicons name="moon" size={24} color="#60a5fa" />
               </View>
-              <Text style={styles.metricValue}>
-                ${stats.net_income.toFixed(0)}
-              </Text>
-              <Text style={styles.metricLabel}>Net Income</Text>
+              <Text style={styles.metricValue}>{stats.total_nights_booked}</Text>
+              <Text style={styles.metricLabel}>Nights Booked</Text>
             </View>
           </View>
         </View>
