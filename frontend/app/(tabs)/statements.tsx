@@ -411,7 +411,18 @@ const styles = StyleSheet.create({
   paymentDate: {
     fontSize: 12,
     color: '#aaa',
+  },
+  paymentMeta: {
+    flexDirection: 'row',
     marginTop: 2,
+  },
+  paymentNights: {
+    fontSize: 12,
+    color: '#aaa',
+  },
+  paymentMethod: {
+    fontSize: 12,
+    color: '#aaa',
   },
   paymentAmount: {
     fontSize: 14,
