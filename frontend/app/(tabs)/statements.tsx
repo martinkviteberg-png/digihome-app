@@ -39,6 +39,7 @@ export default function StatementsScreen() {
   const [statements, setStatements] = useState<Statement[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedStatement, setSelectedStatement] = useState<Statement | null>(null);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     fetchStatements();
@@ -57,6 +58,25 @@ export default function StatementsScreen() {
       Alert.alert('Error', 'Failed to load statements');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const generateSampleStatement = async () => {
+    setGenerating(true);
+    try {
+      const token = await AsyncStorage.getItem('session_token');
+      const response = await axios.post(
+        `${API_URL}/api/statements/generate-sample`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      Alert.alert('Success', 'Sample statement generated!');
+      fetchStatements(); // Refresh the list
+    } catch (error: any) {
+      console.error('Error generating statement:', error);
+      Alert.alert('Error', error.response?.data?.detail || 'Failed to generate statement. Make sure you have at least one property.');
+    } finally {
+      setGenerating(false);
     }
   };
 
