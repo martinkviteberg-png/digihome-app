@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
+import DigiHomeLogo from '../../components/DigiHomeLogo';
 
 export default function ProfileScreen() {
   const router = useRouter();
