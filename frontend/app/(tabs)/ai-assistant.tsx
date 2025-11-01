@@ -36,7 +36,7 @@ export default function AIAssistantScreen() {
     setMessages([
       {
         id: '1',
-        text: "Hello! I'm your DigiHome AI Assistant. I can help you with insights about your properties, earnings, trends, and maintenance. Try asking me:\n\n• How much have I earned this month?\n• What are my expense trends?\n• Which properties need maintenance?\n• Show me my occupancy rates\n• What repairs were done recently?",
+        text: "Hello! I'm your DigiHome AI Assistant. I can help you with insights about your properties, earnings, trends, and maintenance. Try asking me:\n\n• Who's checking in today?\n• What repairs are scheduled?\n• How much have I earned this month?\n• What are my expense trends?\n• Show me occupancy rates",
         isUser: false,
         timestamp: new Date(),
       },
