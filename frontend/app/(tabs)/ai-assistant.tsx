@@ -211,8 +211,8 @@ export default function AIAssistantScreen() {
             <Ionicons name="sparkles" size={24} color="#cf97fc" />
           </View>
           <View>
-            <Text style={styles.headerTitle}>AI Assistant</Text>
-            <Text style={styles.headerSubtitle}>Your property insights expert</Text>
+            <Text style={styles.headerTitle}>AI Property Manager</Text>
+            <Text style={styles.headerSubtitle}>Your intelligent property assistant</Text>
           </View>
         </View>
       </View>
