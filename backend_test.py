@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import uuid
 
 # Configuration
-BASE_URL = "https://digi-landlord.preview.emergentagent.com/api"
+BASE_URL = "https://rental-ai-portal.preview.emergentagent.com/api"
 session_token = None
 
 def log_test(test_name, status, details=""):
