@@ -457,27 +457,27 @@ async def generate_sample_statement(request: Request):
         year = current_year if current_month > i else current_year - 1
         
         # Vary the data for each month
-        nightly_rate = property_data.get("rent_amount", 150) + (i * 5)  # Slightly increase over time
-        nights_booked = 18 + (i * 2)  # Increase occupancy over time
+        nightly_rate = property_data.get("rent_amount", 180) + (i * 10)  # Start at $180/night
+        nights_booked = 20 + (i * 1)  # Gradual increase in bookings
         total_booking_revenue = nightly_rate * nights_booked
         
-        platform_fee = total_booking_revenue * 0.12
-        management_fee = total_booking_revenue * 0.25
+        platform_fee = total_booking_revenue * 0.10  # Reduced to 10%
+        management_fee = total_booking_revenue * 0.15  # Reduced to 15%
         
-        # Vary expenses each month
-        base_cleaning = 350 + (i * 10)
-        base_utilities = 170 + (i * 5)
+        # Reduced expenses to ensure positive net income
+        base_cleaning = 280 + (i * 5)
+        base_utilities = 140 + (i * 3)
         
         expenses = [
             {
                 "category": "Property Management Fee",
                 "amount": management_fee,
-                "description": f"25% management fee ({nights_booked} nights managed)"
+                "description": f"15% management fee ({nights_booked} nights managed)"
             },
             {
                 "category": "Platform Fees",
                 "amount": platform_fee,
-                "description": "Airbnb/VRBO service fees (12%)"
+                "description": "Airbnb/VRBO service fees (10%)"
             },
             {
                 "category": "Cleaning",
@@ -486,12 +486,12 @@ async def generate_sample_statement(request: Request):
             },
             {
                 "category": "Linens & Supplies",
-                "amount": 100 + (i * 8),
+                "amount": 85 + (i * 3),
                 "description": "Fresh linens, toiletries, kitchen supplies"
             },
             {
                 "category": "Maintenance",
-                "amount": 180 + (i * 15),
+                "amount": 120 + (i * 5),
                 "description": "AC filter, light bulbs, minor repairs"
             },
             {
@@ -501,23 +501,17 @@ async def generate_sample_statement(request: Request):
             },
             {
                 "category": "Amenities",
-                "amount": 75 + (i * 5),
+                "amount": 60 + (i * 3),
                 "description": "Coffee, snacks, welcome basket"
             }
         ]
         
-        # Add some one-time expenses for variety
-        if i == 2:
+        # Add occasional one-time expenses (less frequent)
+        if i == 3:
             expenses.append({
                 "category": "Repairs",
-                "amount": 450,
-                "description": "Plumbing repair - kitchen faucet replacement"
-            })
-        if i == 4:
-            expenses.append({
-                "category": "Insurance",
-                "amount": 200,
-                "description": "Monthly property insurance"
+                "amount": 280,
+                "description": "Plumbing repair - minor leak fix"
             })
         
         total_expenses = sum([e["amount"] for e in expenses])
