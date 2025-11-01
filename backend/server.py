@@ -766,6 +766,32 @@ async def ai_chat_assistant(data: AIAssistantRequest, request: Request):
     # Extract context
     context = data.context or {}
     
+    # Extract guest check-ins and repairs from statements
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    checking_in_today = []
+    upcoming_repairs = []
+    
+    for statement in context.get('statements', []):
+        for payment in statement.get('payments', []):
+            if payment.get('check_in') == today_str:
+                checking_in_today.append({
+                    'guest': payment.get('tenant_name'),
+                    'amount': payment.get('amount'),
+                    'nights': payment.get('nights'),
+                    'check_out': payment.get('check_out'),
+                    'platform': payment.get('payment_method'),
+                    'property': statement.get('property_address', 'Unknown property')
+                })
+        
+        for repair in statement.get('scheduled_repairs', []):
+            upcoming_repairs.append({
+                'description': repair.get('description'),
+                'date': repair.get('scheduled_date'),
+                'cost': repair.get('estimated_cost'),
+                'vendor': repair.get('vendor'),
+                'notes': repair.get('notes')
+            })
+    
     # Build detailed context string
     context_str = f"""
     You are an intelligent property management assistant for DigiHome, a short-term rental platform.
@@ -785,6 +811,12 @@ async def ai_chat_assistant(data: AIAssistantRequest, request: Request):
     - Net Income: ${context.get('stats', {}).get('net_income', 0)}
     - Nights Booked: {context.get('stats', {}).get('total_nights_booked', 0)}
     
+    GUESTS CHECKING IN TODAY ({today_str}):
+    {chr(10).join([f"- {g['guest']} at {g['property']}: ${g['amount']} for {g['nights']} nights (via {g['platform']}), checking out {g['check_out']}" for g in checking_in_today]) if checking_in_today else "No guests checking in today"}
+    
+    SCHEDULED REPAIRS/MAINTENANCE:
+    {chr(10).join([f"- {r['date']}: {r['description']} (${r['cost']}) - {r['vendor']} | {r.get('notes', '')}" for r in upcoming_repairs[:5]]) if upcoming_repairs else "No repairs scheduled"}
+    
     RECENT EXPENSES (Maintenance & Repairs):
     {chr(10).join([f"- ${e.get('amount', 0)}: {e.get('category', 'N/A')} - {e.get('description', 'N/A')}" for e in context.get('expenses', [])[:10]])}
     
@@ -792,9 +824,11 @@ async def ai_chat_assistant(data: AIAssistantRequest, request: Request):
     {chr(10).join([f"- {s.get('month', 0)}/{s.get('year', 0)}: Revenue ${s.get('rent_collected', 0)}, Expenses ${s.get('total_expenses', 0)}, Net ${s.get('balance', 0)}" for s in context.get('statements', [])[:5]])}
     
     Answer the user's questions based on this data. Be conversational, helpful, and provide specific insights.
+    When discussing guests checking in today, mention their names, booking amounts, and length of stay.
+    When discussing repairs, mention what's scheduled, when, and the estimated cost.
     If asked about trends, compare current data with historical data if available.
     Format numbers with commas and currency symbols for readability.
-    Keep responses concise but informative.
+    Keep responses concise but informative - aim for 2-3 paragraphs maximum.
     """
     
     # Initialize LLM chat
