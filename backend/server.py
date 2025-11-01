@@ -502,42 +502,86 @@ async def generate_sample_statement(request: Request):
     total_expenses = sum([e["amount"] for e in expenses])
     net_to_owner = total_booking_revenue - total_expenses
     
-    # Sample payment record - short-term rental bookings
+    # Sample payment record - short-term rental bookings with check-in dates
+    today = datetime.now()
     payments = [
         {
             "tenant_name": "Sarah & Mike Johnson",
             "amount": nightly_rate * 5,
             "date": (datetime.now() - timedelta(days=25)).isoformat(),
             "payment_method": "Airbnb",
-            "nights": 5
+            "nights": 5,
+            "check_in": (today - timedelta(days=3)).strftime("%Y-%m-%d"),
+            "check_out": (today + timedelta(days=2)).strftime("%Y-%m-%d"),
+            "status": "checked_in"
         },
         {
             "tenant_name": "Emily Rodriguez",
             "amount": nightly_rate * 3,
             "date": (datetime.now() - timedelta(days=18)).isoformat(),
             "payment_method": "VRBO",
-            "nights": 3
+            "nights": 3,
+            "check_in": today.strftime("%Y-%m-%d"),
+            "check_out": (today + timedelta(days=3)).strftime("%Y-%m-%d"),
+            "status": "checking_in_today"
         },
         {
             "tenant_name": "David & Lisa Chen",
             "amount": nightly_rate * 7,
             "date": (datetime.now() - timedelta(days=12)).isoformat(),
             "payment_method": "Airbnb",
-            "nights": 7
+            "nights": 7,
+            "check_in": (today + timedelta(days=5)).strftime("%Y-%m-%d"),
+            "check_out": (today + timedelta(days=12)).strftime("%Y-%m-%d"),
+            "status": "upcoming"
         },
         {
             "tenant_name": "Marcus Williams",
             "amount": nightly_rate * 4,
             "date": (datetime.now() - timedelta(days=5)).isoformat(),
             "payment_method": "Direct Booking",
-            "nights": 4
+            "nights": 4,
+            "check_in": (today + timedelta(days=14)).strftime("%Y-%m-%d"),
+            "check_out": (today + timedelta(days=18)).strftime("%Y-%m-%d"),
+            "status": "upcoming"
         },
         {
             "tenant_name": "Jennifer Taylor",
             "amount": nightly_rate * 3,
             "date": datetime.now().isoformat(),
             "payment_method": "Airbnb",
-            "nights": 3
+            "nights": 3,
+            "check_in": (today + timedelta(days=20)).strftime("%Y-%m-%d"),
+            "check_out": (today + timedelta(days=23)).strftime("%Y-%m-%d"),
+            "status": "upcoming"
+        }
+    ]
+    
+    # Scheduled repairs between guests
+    scheduled_repairs = [
+        {
+            "description": "Deep clean and HVAC maintenance",
+            "scheduled_date": (today + timedelta(days=3)).strftime("%Y-%m-%d"),
+            "estimated_cost": 250.00,
+            "vendor": "CleanPro Services",
+            "status": "scheduled",
+            "notes": "Between Emily Rodriguez checkout and David & Lisa Chen check-in"
+        },
+        {
+            "description": "Kitchen faucet replacement",
+            "scheduled_date": (today + timedelta(days=4)).strftime("%Y-%m-%d"),
+            "estimated_cost": 180.00,
+            "vendor": "Quick Fix Plumbing",
+            "status": "scheduled",
+            "notes": "Repair window before next guest arrival"
+        },
+        {
+            "description": "Touch-up paint in bedroom",
+            "scheduled_date": (today + timedelta(days=13)).strftime("%Y-%m-%d"),
+            "estimated_cost": 150.00,
+            "vendor": "ColorPro Painting",
+            "status": "scheduled",
+            "notes": "After Chen checkout, before Williams check-in"
         }
     ]
     
@@ -560,6 +604,7 @@ async def generate_sample_statement(request: Request):
         "balance": net_to_owner,
         "net_to_owner": net_to_owner,
         "payments": payments,
+        "scheduled_repairs": scheduled_repairs,
         "rental_type": "short_term",
         "created_at": datetime.now(timezone.utc)
     }
