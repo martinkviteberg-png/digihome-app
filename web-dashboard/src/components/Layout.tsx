@@ -1,5 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Sparkles, Users, Package, Link2 } from 'lucide-react';
+import { LayoutDashboard, Sparkles, Users, Package, Link2, Home } from 'lucide-react';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
