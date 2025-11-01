@@ -332,17 +332,27 @@ export default function OnboardingScreen() {
             <Text style={styles.sectionTitle}>Availability</Text>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Available From</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="YYYY-MM-DD (e.g., 2025-01-15)"
-                placeholderTextColor="#666"
-                value={availableFrom}
-                onChangeText={setAvailableFrom}
-              />
+              <TouchableOpacity
+                style={styles.datePickerButton}
+                onPress={() => setShowDatePicker(true)}
+              >
+                <Ionicons name="calendar-outline" size={20} color="#cf97fc" style={styles.dateIcon} />
+                <Text style={styles.datePickerText}>{formatDate(availableFrom)}</Text>
+                <Ionicons name="chevron-down" size={20} color="#666" />
+              </TouchableOpacity>
               <Text style={styles.helperText}>
                 When will this property be available for booking?
               </Text>
             </View>
+            {showDatePicker && (
+              <DateTimePicker
+                value={availableFrom}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={onDateChange}
+                minimumDate={new Date()}
+              />
+            )}
           </View>
 
           <TouchableOpacity
