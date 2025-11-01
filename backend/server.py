@@ -446,6 +446,11 @@ async def generate_sample_statement(request: Request):
         raise HTTPException(status_code=404, detail="No properties found. Please add a property first.")
     
     property_data = properties[0]
+    
+    # FIRST: Clear all existing statements and expenses for this property to start fresh
+    await db.statements.delete_many({"property_id": property_data["_id"]})
+    await db.expenses.delete_many({"property_id": property_data["_id"]})
+    
     current_month = datetime.now().month
     current_year = datetime.now().year
     
