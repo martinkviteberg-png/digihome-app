@@ -23,6 +23,8 @@ interface Message {
   text: string;
   isUser: boolean;
   timestamp: Date;
+  userName?: string;
+  userImage?: string;
 }
 
 export default function AIAssistantScreen() {
