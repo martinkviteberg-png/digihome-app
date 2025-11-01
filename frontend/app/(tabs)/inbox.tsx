@@ -312,7 +312,8 @@ const styles = StyleSheet.create({
     borderColor: '#333',
   },
   unreadCard: {
-    backgroundColor: '#1f1f2e',
+    borderColor: '#cf97fc',
+    borderWidth: 2,
   },
   guestImage: {
     width: 48,
